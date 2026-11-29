@@ -33,9 +33,9 @@
   },
   "generic": {
     "no": "nem",
-    "yes": "igen",
     "pleaseWait": "Kérem várjon…",
-    "recentFiles": "Legutóbbi fájlok"
+    "recentFiles": "Legutóbbi fájlok",
+    "yes": "igen"
   },
   "hotkeys": {
     "cueBackward": "Visszatekerés (Shift = 10x, Alt = képkockánként)",
@@ -64,8 +64,16 @@
         "label": "Környezet",
         "outdoor": "Kültér"
       },
+      "pyroControl": "Pirotechnikai vezérlés",
+      "pyroCuesCount_one": "{{count}} esemény",
+      "pyroCuesCount_other": "{{count}} esemény",
       "summary": "Metaadatok",
       "yawControl": "Irányvezérlés"
+    },
+    "pyroCues": {
+      "itemWithNumber": "{{channel}}. csatorna: {{payloadName}} ({{count}})",
+      "itemWithNumberNoPayload": "{{channel}}. csatorna ({{count}})",
+      "summary": "Pirotechnikai események"
     },
     "selectedDrones": {
       "hint": "Kattintson egy drónra a 3D nézetben a kiválasztáshoz.",
@@ -119,9 +127,13 @@
     "horizontalVelocity": "Vízszintes sebesség",
     "horizontalVelocityThreshold": "XY sebességküszöb",
     "proximity": "Távolság",
+    "syncCharts": "Grafikonok szinkronizálása",
     "verticalAcceleration": "Függőleges gyorsulás",
     "verticalAccelerationThreshold": "Függőleges gyorsulás küszöb",
     "verticalVelocity": "Függőleges sebesség",
-    "verticalVelocityThreshold": "Z sebességküszöb"
+    "verticalVelocityThreshold": "Z sebességküszöb",
+    "yaw": "Irányszögek",
+    "yawRate": "Fordulási sebességek",
+    "yawRateThreshold": "Fordulási sebességküszöb"
   }
 }

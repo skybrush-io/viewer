@@ -98,6 +98,7 @@
     "toggleMuted": "靜音或取消靜音"
   },
   "buttons": {
+    "back": "返回",
     "resetZoom": "重設縮放",
     "settings": "設定",
     "toggleSidebar": "切換側邊欄",

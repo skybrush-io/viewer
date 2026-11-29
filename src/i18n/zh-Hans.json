@@ -60,7 +60,11 @@
     "horizontalAcceleration": "水平加速度",
     "verticalAccelerationThreshold": "Z轴加速度阈值",
     "verticalAcceleration": "垂直加速度",
-    "horizontalAccelerationThreshold": "XY轴加速度阈值"
+    "horizontalAccelerationThreshold": "XY轴加速度阈值",
+    "syncCharts": "同步图表",
+    "yaw": "偏航角",
+    "yawRate": "偏航角速度",
+    "yawRateThreshold": "偏航角速度阈值"
   },
   "cameras": {
     "noCamera": "无相机",
@@ -91,7 +95,9 @@
       "droneCount": "无人机数量",
       "duration": "期间",
       "audio": "音频轨道",
-      "pyroControl": "烟花控制"
+      "pyroControl": "烟花控制",
+      "pyroCuesCount_one": "{{count}} 个触发点",
+      "pyroCuesCount_other": "{{count}} 个触发点"
     },
     "selectedDrones": {
       "unnamed": "无人机 {{ index }}",
@@ -103,6 +109,11 @@
     },
     "cueSheet": {
       "summary": "提示列表"
+    },
+    "pyroCues": {
+      "summary": "烟火触发点",
+      "itemWithNumber": "通道 {{channel}}：{{payloadName}}（{{count}}）",
+      "itemWithNumberNoPayload": "通道 {{channel}}（{{count}}）"
     }
   },
   "hotkeys": {
@@ -122,6 +133,7 @@
   "generic": {
     "no": "无",
     "yes": "有",
-    "pleaseWait": "请稍等…"
+    "pleaseWait": "请稍等…",
+    "recentFiles": "最近使用的文件"
   }
 }

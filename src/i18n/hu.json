@@ -34,7 +34,8 @@
   "generic": {
     "no": "nem",
     "yes": "igen",
-    "pleaseWait": "Kérem várjon…"
+    "pleaseWait": "Kérem várjon…",
+    "recentFiles": "Legutóbbi fájlok"
   },
   "hotkeys": {
     "cueBackward": "Visszatekerés (Shift = 10x, Alt = képkockánként)",

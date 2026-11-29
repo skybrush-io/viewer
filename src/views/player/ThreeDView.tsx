@@ -104,6 +104,7 @@ const ThreeDView = (props: ThreeDViewProps) => {
     'advanced-camera-controls': objectToString({
       acceptsKeyboardEvent: 'notEditable',
       fly: navigation && navigation.mode === 'fly',
+      ignoreHandledKeyboardEvents: true,
       minAltitude: 0.5,
       reverseMouseDrag: true,
     }),

@@ -1,3 +1,5 @@
+import type React from 'react';
+import { useCallback, useState } from 'react';
 import { connect } from 'react-redux';
 
 import Box from '@mui/material/Box';
@@ -26,15 +28,57 @@ const OverlayContainer = styled(Box, {
   pointerEvents: 'none',
 }));
 
+/**
+ * Tracks whether the user is operating the controls of the overlays with the
+ * keyboard.
+ *
+ * The overlays fade out when the mouse stops moving. A hidden control loses
+ * the keyboard focus. This would break keyboard interaction with the playback
+ * slider (e.g., stepping with the arrow keys) after a few seconds. We keep the
+ * overlays visible while a control inside them has the focus and the user has
+ * interacted with it via the keyboard. Focusing a slider also counts, even
+ * with the mouse, because sliders are meant to be adjusted with the keyboard
+ * once focused. Clicking a button does not count. Buttons keep the focus after
+ * a click, and the overlays would never fade out after the user clicks the
+ * play button.
+ */
+const useKeyboardEngagement = () => {
+  const [engaged, setEngaged] = useState(false);
+
+  const onFocus = useCallback((event: React.FocusEvent) => {
+    if (event.target.matches(':focus-visible, input[type="range"]')) {
+      setEngaged(true);
+    }
+  }, []);
+
+  const onKeyDown = useCallback(() => {
+    setEngaged(true);
+  }, []);
+
+  const onBlur = useCallback((event: React.FocusEvent) => {
+    const nextFocused = event.relatedTarget;
+    if (
+      !(nextFocused instanceof Node) ||
+      !event.currentTarget.contains(nextFocused)
+    ) {
+      setEngaged(false);
+    }
+  }, []);
+
+  return { engaged, handlers: { onBlur, onFocus, onKeyDown } };
+};
+
 const Overlays = ({ visible = false }: { readonly visible: boolean }) => {
   const sidebarOpen = useAppSelector(isSidebarOpen);
+  const { engaged, handlers } = useKeyboardEngagement();
+  const shown = visible || engaged;
 
   return (
-    <OverlayContainer sidebarOpen={sidebarOpen}>
-      <Fade in={visible}>
+    <OverlayContainer sidebarOpen={sidebarOpen} {...handlers}>
+      <Fade in={shown}>
         <TopOverlay />
       </Fade>
-      <Fade in={visible}>
+      <Fade in={shown}>
         <BottomOverlay />
       </Fade>
     </OverlayContainer>

@@ -1,3 +1,4 @@
+import type { TFunction } from 'i18next';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
@@ -17,7 +18,7 @@ import {
 function getLabelForCamera(
   camera: Camera,
   index: number,
-  t: (code: string, args?: Record<string, any>) => string
+  t: TFunction
 ): string {
   return camera.name === DEFAULT_CAMERA_NAME_PLACEHOLDER
     ? t('cameras.default')

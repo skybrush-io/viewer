@@ -16,7 +16,13 @@ const {
   useAppConfiguration,
 } = require('./helpers');
 
-module.exports = merge(baseConfig, {
+// Merged as a separate config object because a spread inside the object below
+// would replace its own `resolve` key instead of merging with it
+const appConfiguration = useAppConfiguration(
+  process.env.SKYBRUSH_VARIANT ?? 'webapp'
+);
+
+module.exports = merge(baseConfig, appConfiguration, {
   // Make sure to use a _single_ entry point here; we want a single bundle.js
   // in the browser-based deployment for sake of simplicity
   entry: ['whatwg-fetch', './src/index'],
@@ -34,8 +40,6 @@ module.exports = merge(baseConfig, {
     filename: 'bundle.js',
     publicPath: 'auto',
   },
-
-  ...useAppConfiguration(process.env.SKYBRUSH_VARIANT ?? 'webapp'),
 
   plugins: [
     // process and Buffer polyfills are needed for AFrame to work nicely as of

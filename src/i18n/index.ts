@@ -15,11 +15,13 @@ import * as ja from './ja.json';
 // import * as nl from './nl.json';
 // import * as ro from './ro.json';
 import * as zhHans from './zh-Hans.json';
+import * as zhHant from './zh-Hant.json';
 
 const resources: Resource = {
   en: { translation: en },
   hu: { translation: hu },
   'zh-Hans': { translation: zhHans },
+  'zh-Hant': { translation: zhHant },
   ja: { translation: ja },
 };
 
@@ -42,7 +44,8 @@ const availableLanguages: Language[] = [
   // { label: 'Nederlands', code: 'nl', translation: nl },
   // { label: 'Română', code: 'ro', translation: ro },
   { label: '日本語', code: 'ja', translation: ja },
-  { label: '中文', code: 'zh-Hans', translation: zhHans },
+  { label: '简体中文', code: 'zh-Hans', translation: zhHans },
+  { label: '繁體中文', code: 'zh-Hant', translation: zhHant },
 ];
 
 export const enabledLanguages = availableLanguages.filter(({ code }) =>

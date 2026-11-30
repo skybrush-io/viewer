@@ -1,32 +1,72 @@
 import http from 'node:http';
-import process from 'node:process';
 
 import express from 'express';
-import { Server as SSDPServer } from 'node-ssdp';
+import { SSDP } from '@skybrush/ssdp-lite';
 
 import apiV1 from './api-v1.mjs';
 
 /**
- * @param {number} port  the port on which our own HTTP server will be listening
+ * The HTTP API and SSDP discovery are meant for clients on the same machine
+ * only (e.g., Skybrush Studio for Blender), so the HTTP server listens on the
+ * loopback interface only.
  */
-const setupSSDPDiscovery = async (port) => {
+const LOOPBACK_ADDRESS = '127.0.0.1';
+
+const nop = () => undefined;
+
+/**
+ * Starts the SSDP server that lets clients on the same machine discover the
+ * HTTP API. In stealth mode the server answers searches from this machine
+ * only and does not announce itself on the network.
+ *
+ * @param {number} port  the port on which our own HTTP server is listening
+ * @param {import('electron-log').Logger} [log] - optional logger
+ */
+const setupSSDPDiscovery = async (port, log) => {
   const UPNP_DEVICE_ID = `urn:collmot-com:device:skybrush-viewer:1`;
   const UPNP_SERVICE_ID = `urn:collmot-com:service:skyc-validator:1`;
 
-  const location = `http://localhost:${port}`;
-  const server = new SSDPServer({ location });
+  const server = new SSDP({
+    mode: 'stealth',
+    location: `http://${LOOPBACK_ADDRESS}:${port}`,
+    logger: {
+      trace: nop,
+      debug: nop,
+      info: nop,
+      warn: log ? log.warn.bind(log) : console.warn,
+      error: log ? log.error.bind(log) : console.error,
+    },
+  });
 
   server.addUSN(UPNP_DEVICE_ID);
   server.addUSN(UPNP_SERVICE_ID);
 
   try {
-    await server.start();
-    process.on('exit', () => server.stop());
+    await server.server();
   } catch (err) {
-    console.warn('No SSDP sockets were created; SSDP discovery is disabled.');
-    console.error(err);
+    server.stop();
+    (log ?? console).warn('SSDP discovery is disabled:', err);
   }
 };
+
+/**
+ * Starts listening with the given HTTP server on the loopback interface.
+ *
+ * @param {http.Server} server
+ * @param {number} port
+ * @returns {Promise<number>} the port that the server listens on
+ */
+const listenOnLoopback = (server, port) =>
+  new Promise((resolve, reject) => {
+    server.once('error', reject);
+    server.listen({ port, host: LOOPBACK_ADDRESS }, () => {
+      server.off('error', reject);
+      const address = /** @type {import('node:net').AddressInfo} */ (
+        server.address()
+      );
+      resolve(address.port);
+    });
+  });
 
 /**
  *
@@ -40,11 +80,21 @@ export const setupHttpServer = async (cmdArgs = {}, options = {}) => {
   const { port = 0 } = cmdArgs;
   const { log } = options;
   const app = express();
-  const server = http.createServer(app).listen({ port });
+  const server = http.createServer(app);
 
   /** @type {number} */
-  const resolvedPort = server.address().port;
-  await setupSSDPDiscovery(resolvedPort);
+  let resolvedPort;
+  try {
+    resolvedPort = await listenOnLoopback(server, port);
+  } catch (err) {
+    (log ?? console).error(
+      'Cannot start the HTTP server; the Blender integration is disabled:',
+      err
+    );
+    return;
+  }
+
+  await setupSSDPDiscovery(resolvedPort, log);
 
   app.set('port', resolvedPort);
 

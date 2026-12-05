@@ -5,6 +5,36 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+
+- Terrain models in GLB format are now loaded from `.skyc` files and shown in the 3D
+  view, thanks to [@zarcell](https://github.com/zarcell) in
+  [#23](https://github.com/skybrush-io/viewer/pull/23).
+
+- Added Traditional Chinese translation. The language selector now shows the two
+  Chinese variants as 简体中文 and 繁體中文.
+
+### Changed
+
+- The show file dialog now opens in the directory of the last opened show and
+  preselects the last opened file. If that directory no longer exists, the dialog falls
+  back to its nearest existing parent directory. Thanks to
+  [@zarcell](https://github.com/zarcell) in
+  [#28](https://github.com/skybrush-io/viewer/pull/28).
+
+- Updated the Hungarian and Japanese translations.
+
+### Fixed
+
+- The arrow keys no longer move the camera in the 3D view when the playback slider has
+  the keyboard focus.
+
+- The playback controls no longer fade out while the user operates them with the
+  keyboard. Earlier, the playback slider lost the keyboard focus a few seconds after the
+  mouse stopped moving.
+
 ## [2.11.0] - 2026-10-12
 
 ### Added

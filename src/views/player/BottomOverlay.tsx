@@ -11,6 +11,7 @@ import ToggleSidebarButton from '~/components/buttons/ToggleSidebarButton';
 
 import { hasAudio, isAudioMuted } from '~/features/audio/selectors';
 import { toggleMuted } from '~/features/audio/slice';
+import MusicButton from '~/features/audio/MusicButton';
 import { togglePlayback } from '~/features/playback/actions';
 import {
   canReloadShow,
@@ -110,6 +111,7 @@ const BottomOverlay = ({
           playing={playing}
           onClick={onTogglePlayback}
         />
+        {hasShow && <MusicButton />}
         {hasAudio && <MuteButton muted={muted} onClick={onToggleMuted} />}
       </Box>
       <Box sx={{ flex: 1, textAlign: 'center', pt: 0.5 }}>

@@ -3,25 +3,34 @@
  * visuals.
  */
 
+import { t } from 'i18next';
 import { useCallback, useEffect, useRef } from 'react';
 import toast from 'react-hot-toast';
 import { connect } from 'react-redux';
 
-import { getCurrentAudioStartTime } from '~/features/audio/selectors';
+import {
+  getCurrentAudioStartTime,
+  getCurrentAudioUrl,
+} from '~/features/audio/selectors';
 import {
   notifyAudioCanPlay,
   notifyAudioMetadataLoaded,
   notifyAudioSeeked,
   notifyAudioSeeking,
+  setLocalMusic,
 } from '~/features/audio/slice';
 import {
   getElapsedSecondsGetter,
   isAdjustingPlaybackPosition,
   isPlayingInRealTime,
 } from '~/features/playback/selectors';
+import { getShowDuration } from '~/features/show/selectors';
 import type { RootState } from '~/store';
 
 type AudioControllerProps = {
+  readonly duration: number;
+  readonly local: boolean;
+  readonly onRemoveMusic: () => void;
   readonly elapsedSecondsGetter: () => number;
   readonly muted: boolean;
   readonly onCanPlay: () => void;
@@ -34,6 +43,9 @@ type AudioControllerProps = {
 };
 
 const AudioController = ({
+  duration,
+  local,
+  onRemoveMusic,
   elapsedSecondsGetter,
   muted,
   onCanPlay,
@@ -45,11 +57,13 @@ const AudioController = ({
   url,
 }: AudioControllerProps) => {
   const audioRef = useRef<HTMLAudioElement>(null);
-  const timeoutIdRef = useRef<ReturnType<typeof setTimeout>>(null);
-  const playingRef = useRef(playing);
-  playingRef.current = playing;
-
   const onError = useCallback(() => {
+    if (local) {
+      toast.error(t('music.error'));
+      onRemoveMusic();
+      return;
+    }
+
     toast.error('Error while playing audio; playback stopped.');
 
     const error = audioRef?.current?.error;
@@ -57,52 +71,59 @@ const AudioController = ({
       // eslint-disable-next-line @typescript-eslint/no-base-to-string
       console.error(`Error ${error.code}: ${error.message ?? String(error)}`);
     }
-  }, [audioRef]);
-
-  // Effect that takes care of stopping / starting the audio and re-syncing the
-  // playback position when needed
-  const tryPlayAudio = useCallback(() => {
-    if (!audioRef.current || !playingRef.current) {
-      return;
-    }
-    const currentTime = elapsedSecondsGetter() - startTime;
-    if (currentTime >= 0) {
-      // TODO(ntamas): there is a hardcoded delay between the audio and the
-      // visuals. I don't know why it's needed or whether it varies from
-      // machine to machine. We need to test it.
-      audioRef.current.currentTime = currentTime + 0.15;
-      audioRef.current.play().catch(() => {
-        /* nop */
-      });
-    } else {
-      const delay = Math.min(5000, -currentTime * 1000);
-      timeoutIdRef.current = setTimeout(tryPlayAudio, delay);
-    }
-  }, [elapsedSecondsGetter, startTime]);
+  }, [local, onRemoveMusic]);
 
   useEffect(() => {
-    if (!audioRef.current) {
+    const audio = audioRef.current;
+    if (!audio || !playing) {
       return;
     }
 
-    if (playing) {
-      const currentTime = elapsedSecondsGetter() - startTime;
-      const delay = currentTime >= 0 ? 0 : -currentTime * 1000;
-      timeoutIdRef.current = setTimeout(tryPlayAudio, delay);
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    let cancelled = false;
+    const sync = () => {
+      const elapsed = elapsedSecondsGetter();
+      const position = elapsed - startTime;
+      if (position < 0) {
+        timer = setTimeout(sync, Math.min(5000, -position * 1000));
+        return;
+      }
+
+      if (local) {
+        // Never restart a short track after seeking past its end.
+        if (elapsed >= duration || position >= audio.duration) {
+          return;
+        }
+
+        timer = setTimeout(() => audio.pause(), (duration - elapsed) * 1000);
+      }
+
+      // Preserve the existing latency adjustment only for show-provided audio.
+      audio.currentTime = local ? position : position + 0.15;
+      audio.play().catch(() => {
+        if (local && !cancelled && !audio.error) {
+          onError();
+        }
+      });
+    };
+
+    if (local && audio.readyState < HTMLMediaElement.HAVE_METADATA) {
+      audio.addEventListener('loadedmetadata', sync, { once: true });
     } else {
-      audioRef.current.pause();
+      sync();
     }
 
     return () => {
-      if (timeoutIdRef.current) {
-        clearTimeout(timeoutIdRef.current);
-        timeoutIdRef.current = null;
-      }
+      cancelled = true;
+      clearTimeout(timer);
+      audio.removeEventListener('loadedmetadata', sync);
+      audio.pause();
     };
-  }, [playing, startTime, tryPlayAudio, elapsedSecondsGetter]);
+  }, [duration, elapsedSecondsGetter, local, onError, playing, startTime, url]);
 
   return url ? (
     <audio
+      key={url}
       ref={audioRef}
       muted={muted}
       preload='auto'
@@ -119,7 +140,10 @@ const AudioController = ({
 export default connect(
   // mapStateToProps
   (state: RootState) => ({
-    ...state.audio,
+    duration: getShowDuration(state),
+    local: Boolean(state.audio.localMusic),
+    muted: state.audio.muted,
+    url: getCurrentAudioUrl(state),
     elapsedSecondsGetter: getElapsedSecondsGetter(state),
     playing: isPlayingInRealTime(state) && !isAdjustingPlaybackPosition(state),
     startTime: getCurrentAudioStartTime(state),
@@ -127,6 +151,7 @@ export default connect(
   // mapDispatchToProps
   {
     onCanPlay: notifyAudioCanPlay,
+    onRemoveMusic: () => setLocalMusic(undefined),
     onLoadedMetadata: notifyAudioMetadataLoaded,
     onSeeking: notifyAudioSeeking,
     onSeeked: notifyAudioSeeked,

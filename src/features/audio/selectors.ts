@@ -4,19 +4,20 @@ import type { RootState } from '~/store';
  * Selector that returns the audio start time in seconds.
  */
 export const getCurrentAudioStartTime = (state: RootState): number =>
-  state.audio.startTime;
+  state.audio.localMusic ? 0 : state.audio.startTime;
 
 /**
  * Selector that returns the current audio URL.
  */
 export const getCurrentAudioUrl = (state: RootState): string | undefined =>
-  state.audio.url;
+  state.audio.localMusic?.url ?? state.audio.url;
 
 /**
  * Selector that returns whether there is audio associated to the currently
  * loaded show.
  */
-export const hasAudio = (state: RootState) => state.audio.url !== undefined;
+export const hasAudio = (state: RootState) =>
+  getCurrentAudioUrl(state) !== undefined;
 
 /**
  * Selector that returns whether the audio subsystem is ready to play the

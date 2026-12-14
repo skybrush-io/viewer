@@ -5,7 +5,12 @@
 import { createSlice, type PayloadAction } from '@reduxjs/toolkit';
 import { noPayload } from '@skybrush/redux-toolkit';
 
+import { clearLoadedShow } from '~/features/show/slice';
+
+type LocalMusic = { name: string; url: string };
+
 type AudioSliceState = {
+  localMusic?: LocalMusic;
   url: string | undefined;
   loading: boolean;
   seeking: boolean;
@@ -45,7 +50,16 @@ const { actions, reducer } = createSlice({
 
     setAudioUrl(state, action: PayloadAction<string | null | undefined>) {
       const { payload } = action;
+      delete state.localMusic;
+      state.loading = false;
+      state.seeking = false;
       state.url = typeof payload === 'string' ? payload : undefined;
+    },
+
+    setLocalMusic(state, action: PayloadAction<LocalMusic | undefined>) {
+      state.localMusic = action.payload;
+      state.loading = Boolean(action.payload);
+      state.seeking = false;
     },
 
     setAudioStartTime(state, action: PayloadAction<number>) {
@@ -56,6 +70,9 @@ const { actions, reducer } = createSlice({
       state.muted = !state.muted;
     }),
   },
+  extraReducers(builder) {
+    builder.addCase(clearLoadedShow, () => initialState);
+  },
 });
 
 export const {
@@ -65,6 +82,7 @@ export const {
   notifyAudioSeeking,
   setAudioUrl,
   setAudioStartTime,
+  setLocalMusic,
   toggleMuted,
 } = actions;
 

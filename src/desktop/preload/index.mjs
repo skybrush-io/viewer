@@ -1,5 +1,5 @@
 import * as autoUpdater from '@skybrush/electron-app-updater-integration/preload';
-import { contextBridge } from 'electron';
+import { contextBridge, webUtils } from 'electron';
 import { ipcRenderer as ipc } from 'electron-better-ipc';
 import ElectronStore from 'electron-store';
 import fs from 'node:fs/promises';
@@ -44,6 +44,8 @@ const bridge = {
       .access(filename)
       .then(() => true)
       .catch(() => false),
+
+  getPathForFile: (file) => webUtils.getPathForFile(file),
 
   provideActions: (actions) => {
     receiveActionsFromRenderer(actions);

@@ -12,6 +12,7 @@ export type ElectronBridge = {
     actionCreators: Record<string, ActionCreator<unknown>>
   ) => void;
   fileExists: (filename: string) => Promise<boolean>;
+  getPathForFile: (file: File) => string;
   readFile: (filename: string) => Promise<Buffer>;
   selectLocalShowFileForOpening: (options?: {
     lastFile?: string;

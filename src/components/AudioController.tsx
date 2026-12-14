@@ -95,7 +95,10 @@ const AudioController = ({
           return;
         }
 
-        timer = setTimeout(() => audio.pause(), (duration - elapsed) * 1000);
+        timer = setTimeout(() => {
+          cancelled = true;
+          audio.pause();
+        }, (duration - elapsed) * 1000);
       }
 
       // Preserve the existing latency adjustment only for show-provided audio.

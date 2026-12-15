@@ -71,7 +71,13 @@ const { actions, reducer } = createSlice({
     }),
   },
   extraReducers(builder) {
-    builder.addCase(clearLoadedShow, () => initialState);
+    builder.addCase(clearLoadedShow, (state) => {
+      state.url = undefined;
+      state.localAudio = undefined;
+      state.loading = false;
+      state.seeking = false;
+      state.startTime = 0;
+    });
   },
 });
 

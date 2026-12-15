@@ -52,7 +52,12 @@ export const setupIpc = () => {
     'notifyFileOpeningRequest',
     createActionProxy('loadShowFromLocalFile')
   );
-  ipc.answerMain('loadShowFromBuffer', createActionProxy('loadShowFromBuffer'));
+  ipc.answerMain(
+    'loadShowFromBuffer',
+    /** @param {{ buffer: Buffer, title?: string }} request */
+    ({ buffer, title }) =>
+      getActionByName('loadShowFromBuffer')(buffer, { title })
+  );
   ipc.answerMain('loadShowFromObject', createActionProxy('loadShowFromObject'));
   ipc.answerMain('setUIMode', createActionProxy('setUIMode'));
 };

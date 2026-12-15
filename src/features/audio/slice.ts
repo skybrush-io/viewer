@@ -50,7 +50,6 @@ const { actions, reducer } = createSlice({
 
     setAudioUrl(state, action: PayloadAction<string | null | undefined>) {
       const { payload } = action;
-      delete state.localAudio;
       state.loading = false;
       state.seeking = false;
       state.url = typeof payload === 'string' ? payload : undefined;

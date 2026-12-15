@@ -10,6 +10,7 @@ import type { AppThunk } from '~/store';
 import { getElectronBridge } from '~/window';
 
 import { withProgressIndicator } from './async';
+import { getShowDataSource } from './selectors';
 import { loadShowFromRequest } from './slice';
 
 type AudioSpecWithUrl = Omit<AudioData, 'data'> & {
@@ -59,17 +60,33 @@ const loadShowFromBufferInner = async (buffer: Buffer) => {
 };
 
 export const loadShowFromBuffer =
-  (buffer: Buffer): AppThunk =>
-  async (dispatch) => {
+  (buffer: Buffer, options: { title?: string } = {}): AppThunk =>
+  async (dispatch, getState) => {
+    const { title } = options;
     const loadAction = await dispatch(
       withProgressIndicator(() => loadShowFromBufferInner(buffer))
     );
     const show: ShowSpecification = loadAction.payload as ShowSpecification;
-    dispatch(loadShowFromRequest({ show, source: { type: 'buffer' } }));
+
+    // A client that pushes a show under the same title as the current show is
+    // most likely sending an updated version of it.
+    const previousSource = getShowDataSource(getState());
+    const keepLocalAudio =
+      Boolean(title) &&
+      previousSource.type === 'buffer' &&
+      previousSource.title === title;
+
+    dispatch(
+      loadShowFromRequest({
+        show,
+        source: { type: 'buffer', title },
+        keepLocalAudio,
+      })
+    );
   };
 
 export const loadShowFromLocalFile =
-  (filename: string): AppThunk =>
+  (filename: string, options: { keepLocalAudio?: boolean } = {}): AppThunk =>
   async (dispatch) => {
     const { readFile, setTitle } = getElectronBridge() ?? {};
     if (!readFile) {
@@ -90,7 +107,13 @@ export const loadShowFromLocalFile =
       })
     );
     const show: ShowSpecification = loadAction.payload as ShowSpecification;
-    dispatch(loadShowFromRequest({ show, source: { type: 'file', filename } }));
+    dispatch(
+      loadShowFromRequest({
+        show,
+        source: { type: 'file', filename },
+        keepLocalAudio: options.keepLocalAudio,
+      })
+    );
 
     dispatch(addRecentFile(filename));
   };
@@ -120,7 +143,8 @@ export const reloadShow = (): AppThunk => (dispatch, getState) => {
   const source = state.show.source;
 
   if (source.type === 'file') {
-    dispatch(loadShowFromLocalFile(source.filename));
+    dispatch(loadShowFromLocalFile(source.filename, { keepLocalAudio: true }));
+    return;
   }
 
   // We cannot reload from this source, so we just return.

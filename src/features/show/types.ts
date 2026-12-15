@@ -16,6 +16,8 @@ export type ShowDataSource =
     }
   | {
       type: 'buffer';
+      /** Title proposed by the client that sent the show, if any */
+      title?: string;
     }
   | {
       type: 'manifestUrl';
@@ -47,6 +49,12 @@ export type ShowLoadingRequest = {
    * property.
    */
   keepCameraPose?: boolean;
+
+  /**
+   * Whether to keep the local audio track that the user selected for the
+   * previous show. Set this when the request reloads or updates the same show.
+   */
+  keepLocalAudio?: boolean;
 
   /**
    * Whether to keep the playhead of the playback window at its current

@@ -9,6 +9,7 @@ import isNil from 'lodash-es/isNil';
 import { type Channel, channel } from 'redux-saga';
 import { call, fork, put, putResolve, take } from 'redux-saga/effects';
 
+import { clearLocalAudio } from '~/features/audio/actions';
 import { setAudioStartTime, setAudioUrl } from '~/features/audio/slice';
 import { setPlaybackPosition } from '~/features/playback/actions';
 import { _doLoadShow } from '~/features/show/async';
@@ -30,6 +31,7 @@ function* loadShowFromRequestChannelSaga(
     const {
       audio,
       keepCameraPose,
+      keepLocalAudio,
       keepPlayhead,
       missingAudioIsOkay,
       initialSeekTime,
@@ -61,6 +63,9 @@ function* loadShowFromRequestChannelSaga(
       const audioUrl = isNil(audioInShowSpec) ? null : String(audioInShowSpec);
       const audioStartTimeInShowSpec = get(showSpec, 'media.audio.startTime');
       const audioStartTime = Number(audioStartTimeInShowSpec) || 0;
+      if (!keepLocalAudio) {
+        yield put(clearLocalAudio());
+      }
       yield put(setAudioUrl(audioOkay ? (audio ?? audioUrl) : null));
       yield put(setAudioStartTime(audioStartTime));
 

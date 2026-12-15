@@ -110,8 +110,12 @@ const AudioController = ({
 
       // Preserve the existing latency adjustment only for show-provided audio.
       audio.currentTime = local ? position : position + 0.15;
-      audio.play().catch(() => {
-        if (local && !cancelled && !audio.error) {
+      audio.play().catch((error: unknown) => {
+        // Only an unsupported source means a bad file. Other rejections, such
+        // as a blocked autoplay, must not discard the user's track.
+        const unsupported =
+          error instanceof DOMException && error.name === 'NotSupportedError';
+        if (local && unsupported && !cancelled && !audio.error) {
           onError();
         }
       });

@@ -3,9 +3,9 @@
  * visuals.
  */
 
-import { t } from 'i18next';
 import { useCallback, useEffect, useRef } from 'react';
 import toast from 'react-hot-toast';
+import { useTranslation } from 'react-i18next';
 import { connect } from 'react-redux';
 
 import {
@@ -56,22 +56,24 @@ const AudioController = ({
   startTime,
   url,
 }: AudioControllerProps) => {
+  const { t } = useTranslation();
+
   const audioRef = useRef<HTMLAudioElement>(null);
   const onError = useCallback(() => {
     if (local) {
       toast.error(t('music.error'));
       onRemoveMusic();
       return;
-    }
+    } else {
+      toast.error(t('music.playbackError'));
 
-    toast.error('Error while playing audio; playback stopped.');
-
-    const error = audioRef?.current?.error;
-    if (error) {
-      // eslint-disable-next-line @typescript-eslint/no-base-to-string
-      console.error(`Error ${error.code}: ${error.message ?? String(error)}`);
+      const error = audioRef?.current?.error;
+      if (error) {
+        // eslint-disable-next-line @typescript-eslint/no-base-to-string
+        console.error(`Error ${error.code}: ${error.message ?? String(error)}`);
+      }
     }
-  }, [local, onRemoveMusic]);
+  }, [audioRef, local, onRemoveMusic, t]);
 
   useEffect(() => {
     const audio = audioRef.current;

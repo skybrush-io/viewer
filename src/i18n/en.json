@@ -87,6 +87,7 @@
   "music": {
     "add": "Add music",
     "error": "Could not play this music file. Try another audio file.",
+    "playbackError": "Error while playing audio; playback stopped.",
     "remove": "Remove music",
     "replace": "Replace music",
     "restore": "Restore show audio"

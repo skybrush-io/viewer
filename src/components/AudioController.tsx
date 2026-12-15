@@ -63,11 +63,11 @@ const AudioController = ({
   const audioRef = useRef<HTMLAudioElement>(null);
   const onError = useCallback(() => {
     if (local) {
-      toast.error(t('music.error'));
+      toast.error(t('audio.error'));
       onRemoveLocalAudio();
       return;
     } else {
-      toast.error(t('music.playbackError'));
+      toast.error(t('audio.playbackError'));
 
       const error = audioRef?.current?.error;
       if (error) {

@@ -19,7 +19,7 @@ const MusicButton = () => {
   const hasOriginal = useAppSelector(hasEmbeddedAudio);
   const inputRef = useRef<HTMLInputElement>(null);
   const [anchor, setAnchor] = useState<HTMLElement | null>(null);
-  const label = localAudio?.name ?? t('music.add');
+  const label = localAudio?.name ?? t('audio.add');
 
   const pickFile = () => {
     setAnchor(null);
@@ -63,14 +63,14 @@ const MusicButton = () => {
         open={Boolean(anchor)}
         onClose={() => setAnchor(null)}
       >
-        <MenuItem onClick={pickFile}>{t('music.replace')}</MenuItem>
+        <MenuItem onClick={pickFile}>{t('audio.replace')}</MenuItem>
         <MenuItem
           onClick={() => {
             setAnchor(null);
             dispatch(clearLocalAudio());
           }}
         >
-          {hasOriginal ? t('music.restore') : t('music.remove')}
+          {hasOriginal ? t('audio.restore') : t('audio.remove')}
         </MenuItem>
       </Menu>
     </>

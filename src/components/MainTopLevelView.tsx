@@ -2,14 +2,14 @@
  * @file Component that shows a three-dimensional view of the drone flock.
  */
 
-import React, { Suspense, useEffect, useRef, type RefObject } from 'react';
+import React, { Suspense, useRef, type RefObject } from 'react';
 import { connect } from 'react-redux';
 
 import Box from '@mui/material/Box';
 
+import { useLocalAudioUrlRevocation } from '~/features/audio/hooks';
 import { UIMode } from '~/features/ui/modes';
 import { getCurrentMode } from '~/features/ui/selectors';
-import { useAppSelector } from '~/hooks/store';
 import type { RootState } from '~/store';
 import PlayerView from '~/views/player';
 
@@ -25,13 +25,7 @@ type MainTopLevelViewProps = {
 
 const MainTopLevelView = ({ mode }: MainTopLevelViewProps) => {
   const ref: RefObject<Element> = useRef(null) as any;
-  // The selected track belongs to the show and survives switches to validation.
-  const musicUrl = useAppSelector((state) => state.audio.localAudio?.url);
-  useEffect(() => {
-    if (musicUrl) {
-      return () => URL.revokeObjectURL(musicUrl);
-    }
-  }, [musicUrl]);
+  useLocalAudioUrlRevocation();
 
   return (
     <Box

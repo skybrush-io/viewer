@@ -29,19 +29,16 @@ const useMouseMovingState = (
   useEffect(() => {
     if (lastPosition[0] === docX && lastPosition[1] === docY) {
       if (hasTimerFired && moving) {
-         
         setMoving(false);
         if (onStopped) {
           onStopped();
         }
       }
     } else {
-       
       setLastPosition([docX, docY]);
       reset();
 
       if (!moving) {
-         
         setMoving(true);
         if (onStarted) {
           onStarted();

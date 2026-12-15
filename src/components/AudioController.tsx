@@ -8,6 +8,7 @@ import toast from 'react-hot-toast';
 import { useTranslation } from 'react-i18next';
 import { connect } from 'react-redux';
 
+import { clearLocalAudio } from '~/features/audio/actions';
 import {
   getCurrentAudioStartTime,
   getCurrentAudioUrl,
@@ -19,7 +20,6 @@ import {
   notifyAudioMetadataLoaded,
   notifyAudioSeeked,
   notifyAudioSeeking,
-  setLocalAudio,
 } from '~/features/audio/slice';
 import {
   getElapsedSecondsGetter,
@@ -46,12 +46,12 @@ type AudioControllerProps = {
 
 const AudioController = ({
   duration,
-  local,
-  onRemoveLocalAudio,
   elapsedSecondsGetter,
+  local,
   muted,
   onCanPlay,
   onLoadedMetadata,
+  onRemoveLocalAudio,
   onSeeked,
   onSeeking,
   playing,
@@ -161,7 +161,7 @@ export default connect(
   // mapDispatchToProps
   {
     onCanPlay: notifyAudioCanPlay,
-    onRemoveLocalAudio: setLocalAudio,
+    onRemoveLocalAudio: clearLocalAudio,
     onLoadedMetadata: notifyAudioMetadataLoaded,
     onSeeking: notifyAudioSeeking,
     onSeeked: notifyAudioSeeked,

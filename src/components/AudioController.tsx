@@ -109,10 +109,15 @@ const AudioController = ({
       }
 
       // Preserve the existing latency adjustment only for show-provided audio.
+      // The 0.15 seconds hardcoded delay between the audio and the visuals was
+      // measured in the browser and it seemed necessary there but I don't know
+      // why it is needed or whether it varies from machine to machine. No one
+      // seemed to complain so far. Apparently it is not needed for local files
+      // when the app is running inside Electron.
       audio.currentTime = local ? position : position + 0.15;
       audio.play().catch((error: unknown) => {
-        // Only an unsupported source means a bad file. Other rejections, such
-        // as a blocked autoplay, must not discard the user's track.
+        // Only an unsupported source means a bad file. Do not discard the audio
+        // override for other rejections
         const unsupported =
           error instanceof DOMException && error.name === 'NotSupportedError';
         if (local && unsupported && !cancelled && !audio.error) {

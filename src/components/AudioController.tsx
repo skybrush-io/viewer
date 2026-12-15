@@ -29,12 +29,12 @@ import type { RootState } from '~/store';
 
 type AudioControllerProps = {
   readonly duration: number;
-  readonly local: boolean;
-  readonly onRemoveMusic: () => void;
   readonly elapsedSecondsGetter: () => number;
+  readonly local: boolean;
   readonly muted: boolean;
   readonly onCanPlay: () => void;
   readonly onLoadedMetadata: () => void;
+  readonly onRemoveMusic: () => void;
   readonly onSeeked: () => void;
   readonly onSeeking: () => void;
   readonly playing: boolean;

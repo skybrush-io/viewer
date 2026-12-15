@@ -117,7 +117,6 @@ export const setupHttpServer = async (cmdArgs = {}, options = {}) => {
     res.status(500);
     res.json({ error: String(error) || 'Unexpected error' });
   });
-  /* eslint-enable @typescript-eslint/no-unsafe-return */
   /* eslint-enable @typescript-eslint/no-unsafe-call */
 
   if (log) {

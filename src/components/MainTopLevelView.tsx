@@ -39,8 +39,9 @@ const MainTopLevelView = ({ mode }: MainTopLevelViewProps) => {
       sx={{
         display: 'flex',
         flexDirection: 'column',
-        height: '100vh'
-      }}>
+        height: '100vh',
+      }}
+    >
       <Suspense fallback={<PageLoadingIndicator />}>
         {mode === UIMode.PLAYER && <PlayerView screenRef={ref} />}
         {mode === UIMode.VALIDATION && <LazyValidationView />}

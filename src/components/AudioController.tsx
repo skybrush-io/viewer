@@ -12,6 +12,7 @@ import {
   getCurrentAudioStartTime,
   getCurrentAudioUrl,
   hasLocalAudio,
+  isAudioMuted,
 } from '~/features/audio/selectors';
 import {
   notifyAudioCanPlay,
@@ -35,7 +36,7 @@ type AudioControllerProps = {
   readonly muted: boolean;
   readonly onCanPlay: () => void;
   readonly onLoadedMetadata: () => void;
-  readonly onRemoveMusic: () => void;
+  readonly onRemoveLocalAudio: () => void;
   readonly onSeeked: () => void;
   readonly onSeeking: () => void;
   readonly playing: boolean;
@@ -46,7 +47,7 @@ type AudioControllerProps = {
 const AudioController = ({
   duration,
   local,
-  onRemoveMusic,
+  onRemoveLocalAudio,
   elapsedSecondsGetter,
   muted,
   onCanPlay,
@@ -63,7 +64,7 @@ const AudioController = ({
   const onError = useCallback(() => {
     if (local) {
       toast.error(t('music.error'));
-      onRemoveMusic();
+      onRemoveLocalAudio();
       return;
     } else {
       toast.error(t('music.playbackError'));
@@ -74,7 +75,7 @@ const AudioController = ({
         console.error(`Error ${error.code}: ${error.message ?? String(error)}`);
       }
     }
-  }, [audioRef, local, onRemoveMusic, t]);
+  }, [audioRef, local, onRemoveLocalAudio, t]);
 
   useEffect(() => {
     const audio = audioRef.current;
@@ -98,10 +99,13 @@ const AudioController = ({
           return;
         }
 
-        timer = setTimeout(() => {
-          cancelled = true;
-          audio.pause();
-        }, (duration - elapsed) * 1000);
+        timer = setTimeout(
+          () => {
+            cancelled = true;
+            audio.pause();
+          },
+          (duration - elapsed) * 1000
+        );
       }
 
       // Preserve the existing latency adjustment only for show-provided audio.
@@ -148,7 +152,7 @@ export default connect(
   (state: RootState) => ({
     duration: getShowDuration(state),
     local: hasLocalAudio(state),
-    muted: state.audio.muted,
+    muted: isAudioMuted(state),
     url: getCurrentAudioUrl(state),
     elapsedSecondsGetter: getElapsedSecondsGetter(state),
     playing: isPlayingInRealTime(state) && !isAdjustingPlaybackPosition(state),

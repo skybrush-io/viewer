@@ -8,17 +8,18 @@ import MenuItem from '@mui/material/MenuItem';
 import { Tooltip } from '@skybrush/mui-components';
 
 import { useAppDispatch, useAppSelector } from '~/hooks/store';
-import { setLocalAudio } from './slice';
 import { clearLocalAudio } from './actions';
+import { hasEmbeddedAudio } from './selectors';
+import { setLocalAudio } from './slice';
 
 const MusicButton = () => {
   const { t } = useTranslation();
   const dispatch = useAppDispatch();
-  const music = useAppSelector((state) => state.audio.localAudio);
-  const hasOriginal = useAppSelector((state) => Boolean(state.audio.url));
+  const localAudio = useAppSelector((state) => state.audio.localAudio);
+  const hasOriginal = useAppSelector(hasEmbeddedAudio);
   const inputRef = useRef<HTMLInputElement>(null);
   const [anchor, setAnchor] = useState<HTMLElement | null>(null);
-  const label = music?.name ?? t('music.add');
+  const label = localAudio?.name ?? t('music.add');
 
   const pickFile = () => {
     setAnchor(null);
@@ -45,9 +46,9 @@ const MusicButton = () => {
       <Tooltip content={label}>
         <IconButton
           aria-label={label}
-          color={music ? 'primary' : 'inherit'}
+          color={localAudio ? 'primary' : 'inherit'}
           onClick={(event) => {
-            if (music) {
+            if (localAudio) {
               setAnchor(event.currentTarget);
             } else {
               pickFile();

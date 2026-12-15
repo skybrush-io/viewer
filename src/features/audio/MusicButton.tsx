@@ -8,26 +8,27 @@ import MenuItem from '@mui/material/MenuItem';
 import { Tooltip } from '@skybrush/mui-components';
 
 import { useAppDispatch, useAppSelector } from '~/hooks/store';
-import { setLocalMusic } from './slice';
+import { setLocalAudio } from './slice';
+import { clearLocalAudio } from './actions';
 
 const MusicButton = () => {
   const { t } = useTranslation();
   const dispatch = useAppDispatch();
-  const music = useAppSelector((state) => state.audio.localMusic);
+  const music = useAppSelector((state) => state.audio.localAudio);
   const hasOriginal = useAppSelector((state) => Boolean(state.audio.url));
-  const input = useRef<HTMLInputElement>(null);
+  const inputRef = useRef<HTMLInputElement>(null);
   const [anchor, setAnchor] = useState<HTMLElement | null>(null);
   const label = music?.name ?? t('music.add');
 
   const pickFile = () => {
     setAnchor(null);
-    input.current?.click();
+    inputRef.current?.click();
   };
 
   return (
     <>
       <input
-        ref={input}
+        ref={inputRef}
         hidden
         type='file'
         accept='audio/*'
@@ -36,7 +37,7 @@ const MusicButton = () => {
           event.target.value = '';
           if (file) {
             dispatch(
-              setLocalMusic({ name: file.name, url: URL.createObjectURL(file) })
+              setLocalAudio({ name: file.name, url: URL.createObjectURL(file) })
             );
           }
         }}
@@ -65,7 +66,7 @@ const MusicButton = () => {
         <MenuItem
           onClick={() => {
             setAnchor(null);
-            dispatch(setLocalMusic(undefined));
+            dispatch(clearLocalAudio());
           }}
         >
           {hasOriginal ? t('music.restore') : t('music.remove')}

@@ -26,7 +26,7 @@ type MainTopLevelViewProps = {
 const MainTopLevelView = ({ mode }: MainTopLevelViewProps) => {
   const ref: RefObject<Element> = useRef(null) as any;
   // The selected track belongs to the show and survives switches to validation.
-  const musicUrl = useAppSelector((state) => state.audio.localMusic?.url);
+  const musicUrl = useAppSelector((state) => state.audio.localAudio?.url);
   useEffect(() => {
     if (musicUrl) {
       return () => URL.revokeObjectURL(musicUrl);

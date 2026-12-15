@@ -11,13 +11,14 @@ import { connect } from 'react-redux';
 import {
   getCurrentAudioStartTime,
   getCurrentAudioUrl,
+  hasLocalAudio,
 } from '~/features/audio/selectors';
 import {
   notifyAudioCanPlay,
   notifyAudioMetadataLoaded,
   notifyAudioSeeked,
   notifyAudioSeeking,
-  setLocalMusic,
+  setLocalAudio,
 } from '~/features/audio/slice';
 import {
   getElapsedSecondsGetter,
@@ -146,7 +147,7 @@ export default connect(
   // mapStateToProps
   (state: RootState) => ({
     duration: getShowDuration(state),
-    local: Boolean(state.audio.localMusic),
+    local: hasLocalAudio(state),
     muted: state.audio.muted,
     url: getCurrentAudioUrl(state),
     elapsedSecondsGetter: getElapsedSecondsGetter(state),
@@ -156,7 +157,7 @@ export default connect(
   // mapDispatchToProps
   {
     onCanPlay: notifyAudioCanPlay,
-    onRemoveMusic: () => setLocalMusic(undefined),
+    onRemoveLocalAudio: setLocalAudio,
     onLoadedMetadata: notifyAudioMetadataLoaded,
     onSeeking: notifyAudioSeeking,
     onSeeked: notifyAudioSeeked,

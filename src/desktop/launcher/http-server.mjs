@@ -105,7 +105,6 @@ export const setupHttpServer = async (cmdArgs = {}, options = {}) => {
   app.use('/api/v1', apiV1);
 
   /* eslint-disable @typescript-eslint/no-unsafe-call */
-  /* eslint-disable @typescript-eslint/no-unsafe-return */
   app.use((error, _req, res, next) => {
     if (log) {
       log.error(error);

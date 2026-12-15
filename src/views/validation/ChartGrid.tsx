@@ -64,7 +64,7 @@ const SyncEventManager = ({
     ) {
       window.dispatchEvent(lastZoomEvent);
     }
-  }, [panelCount]);
+  }, [lastZoomEvent, panelCount, syncCharts]);
 
   return null;
 };

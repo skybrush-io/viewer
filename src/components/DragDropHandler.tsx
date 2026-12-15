@@ -2,6 +2,7 @@ import { useCallback, useEffect } from 'react';
 import { connect } from 'react-redux';
 
 import { loadShowFromLocalFile } from '~/features/show/actions';
+import { getElectronBridge } from '~/window';
 
 const extractFileFromEvent = (event: DragEvent) => {
   if (!event.dataTransfer) {
@@ -17,15 +18,11 @@ const extractFileFromEvent = (event: DragEvent) => {
     file = files[0];
   }
 
-  if (!file) {
+  if (!file?.name.toLowerCase().endsWith('.skyc')) {
     return undefined;
   }
 
-  // The requirement of the file.path property prevents this from working in
-  // the browser, but that's exactly what we want
-  return file.name.endsWith('.skyc') && (file as any).path
-    ? ((file as any).path as string)
-    : undefined;
+  return getElectronBridge()?.getPathForFile(file);
 };
 
 const onFileDragging = (event: DragEvent) => {
@@ -40,6 +37,7 @@ type DragDropHandlerProps = {
 const DragDropHandler = ({ onFileDropped }: DragDropHandlerProps) => {
   const handleDrop = useCallback(
     (event: DragEvent) => {
+      event.preventDefault();
       const filename = extractFileFromEvent(event);
       if (filename) {
         onFileDropped(filename);

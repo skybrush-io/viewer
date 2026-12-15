@@ -1,11 +1,4 @@
 {
-  "music": {
-    "add": "Add music",
-    "replace": "Replace music",
-    "remove": "Remove music",
-    "restore": "Restore show audio",
-    "error": "Could not play this music file. Try another audio file."
-  },
   "bottomOverlay": {
     "leftText": "Use arrow keys to move around (Shift to run) and E/C to change altitude. Drag the scenery to look around. Scroll wheel or +/- to zoom.",
     "rightText": "Skybrush © 2020-{{ year }} CollMot Robotics Ltd."
@@ -90,6 +83,13 @@
       },
       "unnamed": "Drone {{ index }}"
     }
+  },
+  "music": {
+    "add": "Add music",
+    "error": "Could not play this music file. Try another audio file.",
+    "remove": "Remove music",
+    "replace": "Replace music",
+    "restore": "Restore show audio"
   },
   "settings": {
     "droneModel": {

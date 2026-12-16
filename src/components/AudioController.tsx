@@ -93,9 +93,11 @@ const AudioController = ({
         return;
       }
 
+      // Apply the same browser latency compensation to both audio sources.
+      const compensatedPosition = position + 0.15;
       if (local) {
         // Never restart a short track after seeking past its end.
-        if (elapsed >= duration || position >= audio.duration) {
+        if (elapsed >= duration || compensatedPosition >= audio.duration) {
           return;
         }
 
@@ -108,13 +110,7 @@ const AudioController = ({
         );
       }
 
-      // Preserve the existing latency adjustment only for show-provided audio.
-      // The 0.15 seconds hardcoded delay between the audio and the visuals was
-      // measured in the browser and it seemed necessary there but I don't know
-      // why it is needed or whether it varies from machine to machine. No one
-      // seemed to complain so far. Apparently it is not needed for local files
-      // when the app is running inside Electron.
-      audio.currentTime = local ? position : position + 0.15;
+      audio.currentTime = compensatedPosition;
       audio.play().catch((error: unknown) => {
         // Only an unsupported source means a bad file. Do not discard the audio
         // override for other rejections

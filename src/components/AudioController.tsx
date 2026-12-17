@@ -44,6 +44,16 @@ type AudioControllerProps = {
   readonly url?: string;
 };
 
+/**
+ * Hardcoded delay between the audio and the visuals, measured in the browser
+ * experimentally. I don't know why it is needed or whether it varies from machine
+ * to machine. No one seemed to complain so far so I assume it's machine-independent.
+ *
+ * If anyone knows a way to measure this exactly and query it directly from the browser,
+ * please let me know.
+ */
+const LATENCY_COMPENSATION_SEC = 0.15;
+
 const AudioController = ({
   duration,
   elapsedSecondsGetter,
@@ -93,8 +103,8 @@ const AudioController = ({
         return;
       }
 
-      // Apply the same browser latency compensation to both audio sources.
-      const compensatedPosition = position + 0.15;
+      // Apply browser latency compensation to the audio source
+      const compensatedPosition = position + LATENCY_COMPENSATION_SEC;
       if (local) {
         // Never restart a short track after seeking past its end.
         if (elapsed >= duration || compensatedPosition >= audio.duration) {

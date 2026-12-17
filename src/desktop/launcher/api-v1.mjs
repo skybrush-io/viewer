@@ -35,7 +35,10 @@ router.post('/load', (req, res, next) => {
 
     Promise.race([
       (async () => {
-        await ipc.callRenderer(targetWindow, 'loadShowFromBuffer', req.body);
+        await ipc.callRenderer(targetWindow, 'loadShowFromBuffer', {
+          buffer: req.body,
+          title: proposedTitle || undefined,
+        });
         await ipc.callRenderer(targetWindow, 'setUIMode', 'validation');
 
         setTitle(targetWindow, {

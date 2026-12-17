@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [main]
 
+### Added
+
+- Use the music note beside Play to preview a local soundtrack with a show.
+  The track plays at normal speed until it or the show ends. Removing the
+  track restores the original show audio.
+
 ### Fixed
 
 - Drag-and-drop functionality has been restored; dragging a `.skyc` file in the main

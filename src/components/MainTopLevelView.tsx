@@ -7,6 +7,7 @@ import { connect } from 'react-redux';
 
 import Box from '@mui/material/Box';
 
+import { useLocalAudioUrlRevocation } from '~/features/audio/hooks';
 import { UIMode } from '~/features/ui/modes';
 import { getCurrentMode } from '~/features/ui/selectors';
 import type { RootState } from '~/store';
@@ -24,6 +25,7 @@ type MainTopLevelViewProps = {
 
 const MainTopLevelView = ({ mode }: MainTopLevelViewProps) => {
   const ref: RefObject<Element> = useRef(null) as any;
+  useLocalAudioUrlRevocation();
 
   return (
     <Box
@@ -31,8 +33,9 @@ const MainTopLevelView = ({ mode }: MainTopLevelViewProps) => {
       sx={{
         display: 'flex',
         flexDirection: 'column',
-        height: '100vh'
-      }}>
+        height: '100vh',
+      }}
+    >
       <Suspense fallback={<PageLoadingIndicator />}>
         {mode === UIMode.PLAYER && <PlayerView screenRef={ref} />}
         {mode === UIMode.VALIDATION && <LazyValidationView />}

@@ -37,7 +37,7 @@
     "@skybrush/app-theme-mui": "^5.2.1",
     "@skybrush/electron-app-framework": "^6.0.1",
     "@skybrush/electron-app-updater-integration": "^2.1.2",
-    "@skybrush/math": "^1.1.0",
+    "@skybrush/math": "^1.2.0",
     "@skybrush/mui-components": "^6.12.0",
     "@skybrush/redux-toolkit": "^5.1.0",
     "@skybrush/show-format": "^5.8.1",

@@ -5,7 +5,10 @@ import type { SceneryType } from '~/views/player/Scenery';
 
 import { shouldSynchronizeValidationCharts } from './selectors';
 import { updateAppSettings } from './slice';
-import type { DroneModelType } from './types';
+import type { ColorScheme, DroneModelType } from './types';
+
+export const setColorScheme = (colorScheme: ColorScheme) =>
+  updateAppSettings('threeD', { colorScheme });
 
 export const setDroneRadius = (droneRadius: number) =>
   updateAppSettings('threeD', { droneRadius });

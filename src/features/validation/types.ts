@@ -8,4 +8,5 @@ export type ValidationSettings = {
   maxVelocityZUp?: number;
   maxYawRate?: number;
   minDistance: number;
+  minNavAltitude?: number;
 };

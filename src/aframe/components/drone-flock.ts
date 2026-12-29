@@ -4,6 +4,7 @@
  * instance.
  */
 
+import { ProximityDetector } from '@skybrush/math';
 import {
   createSelectionHandlerThunk,
   type SelectionHandlerThunk,
@@ -27,12 +28,25 @@ import {
 } from '~/features/playback/selectors';
 import { getSelectedDroneIndices } from '~/features/selection/selectors';
 import { setSelectedDroneIndices } from '~/features/selection/slice';
+import { getColorScheme } from '~/features/settings/selectors';
+import type { ColorScheme } from '~/features/settings/types';
 import {
   getLightProgramPlayers,
   getPyroPrograms,
   getTrajectoryPlayers,
   getYawControlPlayers,
 } from '~/features/show/selectors';
+import {
+  ALTITUDE_VIOLATION_COLOR,
+  getMinNavAltitude,
+  isAltitudeOutsideLimits,
+  isVelocityAboveLimits,
+  PROXIMITY_VIOLATION_COLOR,
+  SAFE_COLOR,
+  VELOCITY_VIOLATION_COLOR,
+} from '~/features/three-d/color-schemes';
+import { getValidationSettings } from '~/features/validation/selectors';
+import type { ValidationSettings } from '~/features/validation/types';
 import store, { type RootState } from '~/store';
 import { formatDroneIndex } from '~/utils/formatters';
 import { SELECTABLE_OBJECT_CLASS } from '~/views/player/constants';
@@ -198,7 +212,14 @@ export type DroneFlockComponent = Component<
   _cameraPosition: THREE.Vector3;
   _color: THREE.Color;
   _colorArray: Color;
+  _colorScheme: ColorScheme;
+  _validationSettings: ValidationSettings;
+  _positions: Float64Array;
+  _proximityDetector: ProximityDetector;
+  _tooClose: Uint8Array;
+  _isAboveMinNavAltitude: (index: number) => boolean;
   _vec: THREE.Vector3;
+  _vel: THREE.Vector3;
   _rot: THREE.Euler;
   _trajectoryPlayers: TrajectoryPlayer[];
   _lightProgramPlayers: LightProgramPlayer[];
@@ -542,7 +563,32 @@ AFrame.registerComponent('drone-flock', {
     this._color = new THREE.Color();
     this._colorArray = [0, 0, 0];
     this._vec = new THREE.Vector3();
+    this._vel = new THREE.Vector3();
     this._rot = new THREE.Euler();
+
+    this._positions = new Float64Array(0);
+    this._proximityDetector = new ProximityDetector();
+    this._tooClose = new Uint8Array(0);
+    this._isAboveMinNavAltitude = (index: number) =>
+      this._positions[3 * index + 2] >=
+      getMinNavAltitude(this._validationSettings);
+
+    const boundGetColorScheme = () => getColorScheme(store.getState());
+    store.subscribe(
+      watch<ColorScheme>(boundGetColorScheme)((colorScheme) => {
+        this._colorScheme = colorScheme;
+      })
+    );
+
+    const boundGetValidationSettings = () =>
+      getValidationSettings(store.getState());
+    store.subscribe(
+      watch<ValidationSettings>(boundGetValidationSettings)(
+        (validationSettings) => {
+          this._validationSettings = validationSettings;
+        }
+      )
+    );
 
     const boundGetTrajectoryPlayers = () =>
       getTrajectoryPlayers(store.getState());
@@ -583,6 +629,8 @@ AFrame.registerComponent('drone-flock', {
       )
     );
 
+    this._colorScheme = boundGetColorScheme();
+    this._validationSettings = boundGetValidationSettings();
     this._lightProgramPlayers = boundGetLightProgramPlayers();
     this._trajectoryPlayers = boundGetTrajectoryPlayers();
     this._yawControlPlayers = boundGetYawControlPlayers();
@@ -602,13 +650,48 @@ AFrame.registerComponent('drone-flock', {
       updatePyroEffectVisibility,
     } = this.system!;
     const vec = this._vec;
+    const vel = this._vel;
     const rot = this._rot;
     const color = this._color;
     const colorArray = this._colorArray;
     const camera = this.el.sceneEl!.camera;
     const showLabels = this.data.showLabels;
+    const colorScheme = this._colorScheme;
+    const limits = this._validationSettings;
 
     this._cameraPosition.setFromMatrixPosition(camera.matrixWorld);
+
+    // Evaluate the positions of all the drones first. The proximity check of
+    // the safety color scheme needs all of them before coloring any drone.
+    const numDrones = this._drones.length;
+    if (this._positions.length < 3 * numDrones) {
+      this._positions = new Float64Array(3 * numDrones);
+      this._tooClose = new Uint8Array(numDrones);
+    }
+
+    const positions = this._positions;
+    const tooClose = this._tooClose;
+
+    for (const { index } of this._drones) {
+      const trajectoryPlayer = this._trajectoryPlayers[index];
+      if (trajectoryPlayer) {
+        trajectoryPlayer.getPositionAt(currentTime, vec);
+      } else {
+        vec.setScalar(0);
+      }
+
+      vec.toArray(positions, 3 * index);
+    }
+
+    if (colorScheme === 'safety') {
+      this._proximityDetector.findPointsTooClose(
+        positions,
+        numDrones,
+        limits.minDistance,
+        this._isAboveMinNavAltitude,
+        tooClose
+      );
+    }
 
     for (const item of this._drones) {
       const { entity, index } = item;
@@ -618,11 +701,7 @@ AFrame.registerComponent('drone-flock', {
       const yawControlPlayer = this._yawControlPlayers[index];
       const pyroProgram = this._pyroPrograms[index];
 
-      if (trajectoryPlayer) {
-        trajectoryPlayer.getPositionAt(currentTime, vec);
-      } else {
-        vec.setScalar(0);
-      }
+      vec.fromArray(positions, 3 * index);
 
       if (yawControlPlayer) {
         yawControlPlayer.getYawAt(currentTime, rot);
@@ -630,11 +709,31 @@ AFrame.registerComponent('drone-flock', {
         rot.set(0, 0, 0);
       }
 
-      if (lightProgramPlayer) {
-        lightProgramPlayer.evaluateColorAt(currentTime, colorArray);
-        color.fromArray(colorArray);
+      if (colorScheme === 'lights') {
+        if (lightProgramPlayer) {
+          lightProgramPlayer.evaluateColorAt(currentTime, colorArray);
+          color.fromArray(colorArray);
+        } else {
+          color.setScalar(0.5);
+        }
+      } else if (colorScheme === 'white') {
+        color.setScalar(1);
+      } else if (trajectoryPlayer) {
+        // Safety color scheme. The most serious violation determines the
+        // color of the drone.
+        trajectoryPlayer.getVelocityAt(currentTime, vel);
+
+        if (tooClose[index]) {
+          color.fromArray(PROXIMITY_VIOLATION_COLOR);
+        } else if (isVelocityAboveLimits(vel.x, vel.y, vel.z, limits)) {
+          color.fromArray(VELOCITY_VIOLATION_COLOR);
+        } else if (isAltitudeOutsideLimits(vec.z, vel.x, vel.y, limits)) {
+          color.fromArray(ALTITUDE_VIOLATION_COLOR);
+        } else {
+          color.fromArray(SAFE_COLOR);
+        }
       } else {
-        color.setScalar(0.5);
+        color.fromArray(SAFE_COLOR);
       }
 
       // Check if there's an active pyro event at the current time.

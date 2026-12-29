@@ -85,6 +85,12 @@
     }
   },
   "settings": {
+    "colorScheme": {
+      "label": "Drónok színe",
+      "lights": "Fényprogram",
+      "safety": "Biztonsági problémák",
+      "white": "Fehér"
+    },
     "droneModel": {
       "flapper": "Flapper",
       "label": "Drón modell",

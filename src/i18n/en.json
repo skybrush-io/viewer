@@ -93,6 +93,12 @@
     }
   },
   "settings": {
+    "colorScheme": {
+      "label": "UAV colors",
+      "lights": "Light program",
+      "safety": "Safety issues",
+      "white": "White"
+    },
     "droneModel": {
       "flapper": "Flapper",
       "label": "UAV model",

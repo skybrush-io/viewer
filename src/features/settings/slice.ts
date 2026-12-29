@@ -5,9 +5,13 @@
 import { createSlice, type PayloadAction } from '@reduxjs/toolkit';
 import config from 'config';
 
-import { DEFAULT_DRONE_MODEL, DEFAULT_PLAYBACK_FPS } from '~/constants';
+import {
+  DEFAULT_COLOR_SCHEME,
+  DEFAULT_DRONE_MODEL,
+  DEFAULT_PLAYBACK_FPS,
+} from '~/constants';
 
-import type { DroneModelType } from './types';
+import type { ColorScheme, DroneModelType } from './types';
 
 type SettingsSliceState = {
   general: {
@@ -27,6 +31,7 @@ type SettingsSliceState = {
     showYaw: boolean;
     droneRadius?: number;
     droneModel?: DroneModelType;
+    colorScheme?: ColorScheme;
   };
   validation: {
     syncCharts: boolean;
@@ -77,6 +82,9 @@ const initialState: SettingsSliceState = {
 
     // Drone model to use in the 3D view
     droneModel: DEFAULT_DRONE_MODEL,
+
+    // Color scheme of the drones in the 3D view
+    colorScheme: DEFAULT_COLOR_SCHEME,
   },
 
   validation: {

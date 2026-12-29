@@ -1,6 +1,7 @@
 import Box from '@mui/material/Box';
 import List from '@mui/material/List';
 
+import ColorSchemeSelector from '~/features/settings/ColorSchemeSelector';
 import DroneSizeSlider from '~/features/settings/DroneSizeSlider';
 import FrameRateSelector from '~/features/settings/FrameRateSelector';
 import LanguageSelector from '~/features/settings/LanguageSelector';
@@ -27,6 +28,10 @@ const SettingsTab = () => (
 
     <Box sx={{ px: 2, pt: 2 }}>
       <FrameRateSelector />
+    </Box>
+
+    <Box sx={{ px: 2, pt: 2 }}>
+      <ColorSchemeSelector />
     </Box>
 
     <Box sx={{ px: 2, pt: 2, pb: 1 }}>

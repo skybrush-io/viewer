@@ -1,14 +1,25 @@
 import config from 'config';
 
-import { DEFAULT_DRONE_MODEL, DEFAULT_PLAYBACK_FPS } from '~/constants';
+import {
+  DEFAULT_COLOR_SCHEME,
+  DEFAULT_DRONE_MODEL,
+  DEFAULT_PLAYBACK_FPS,
+} from '~/constants';
+import { isSupportedFrameRate } from '~/features/playback/types';
 import type { RootState } from '~/store';
-import { isSupportedFrameRate } from '../playback/types';
+
+import { isValidColorScheme, type ColorScheme } from './types';
 
 export const shouldShowPlaybackHintButton = () => config.buttons.playbackHint;
 export const shouldUseWelcomeScreen = () => config.useWelcomeScreen;
 
 export const getDroneModel = (state: RootState) =>
   state.settings.threeD.droneModel ?? DEFAULT_DRONE_MODEL;
+
+export const getColorScheme = (state: RootState): ColorScheme => {
+  const scheme = state.settings.threeD.colorScheme;
+  return scheme && isValidColorScheme(scheme) ? scheme : DEFAULT_COLOR_SCHEME;
+};
 
 export const getRawDroneRadiusSetting = (state: RootState) => {
   return state.settings.threeD.droneRadius ?? 1;

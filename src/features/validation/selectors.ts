@@ -52,6 +52,7 @@ export const getValidationSettings = createSelector(
       settings.maxVelocityZUp = validation.max_velocity_z_up;
       settings.maxYawRate = validation.max_yaw_rate;
       settings.minDistance = validation.min_distance;
+      settings.minNavAltitude = validation.min_nav_altitude;
     } else {
       Object.assign(settings, validation);
     }

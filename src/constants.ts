@@ -41,6 +41,11 @@ export const DEFAULT_CAMERA_NAME_PLACEHOLDER = '$DEFAULT';
 export const SHARED_CAMERA_NAME_PLACEHOLDER = '$SHARED';
 
 /**
+ * Default color scheme of the 3D view.
+ */
+export const DEFAULT_COLOR_SCHEME = 'lights';
+
+/**
  * Default drone model to use in 3D views.
  */
 export const DEFAULT_DRONE_MODEL = 'sphere';

@@ -1,10 +1,17 @@
+import type { ReactElement } from 'react';
+import { useTranslation } from 'react-i18next';
 import { connect } from 'react-redux';
 
-import ListItem from '@mui/material/ListItem';
-import ListItemText from '@mui/material/ListItemText';
-import Switch from '@mui/material/Switch';
+import FormatSize from '@mui/icons-material/FormatSize';
+import Safety from '@mui/icons-material/GppGood';
+import GridOn from '@mui/icons-material/GridOn';
+import Label from '@mui/icons-material/Label';
+import Navigation from '@mui/icons-material/Navigation';
+import ThreeDRotation from '@mui/icons-material/ThreeDRotation';
+import Box from '@mui/material/Box';
+import ToggleButton from '@mui/material/ToggleButton';
+import { Tooltip } from '@skybrush/mui-components';
 
-import { useTranslation } from 'react-i18next';
 import {
   toggleAxes,
   toggleGrid,
@@ -15,6 +22,46 @@ import {
 } from '~/features/settings/actions';
 import { shouldHighlightSafetyIssues } from '~/features/settings/selectors';
 import type { RootState } from '~/store';
+
+type SettingToggleButtonProps = {
+  readonly disabled?: boolean;
+  readonly icon: ReactElement;
+  readonly label: string;
+  readonly onToggle: () => void;
+  readonly selected: boolean;
+};
+
+/**
+ * Circular toggle button with an icon and a tooltip.
+ */
+const SettingToggleButton = ({
+  disabled,
+  icon,
+  label,
+  onToggle,
+  selected,
+}: SettingToggleButtonProps) => (
+  <Tooltip content={label}>
+    {/* Disabled buttons do not fire mouse events; the wrapper shows the
+        tooltip in this case as well */}
+    <span>
+      <ToggleButton
+        aria-label={label}
+        color='primary'
+        disabled={disabled}
+        selected={selected}
+        size='small'
+        sx={{ borderRadius: '25%' }}
+        value={label}
+        onChange={() => {
+          onToggle();
+        }}
+      >
+        {icon}
+      </ToggleButton>
+    </span>
+  </Tooltip>
+);
 
 type ThreeDViewSettingTogglesProps = {
   readonly highlightSafetyIssues: boolean;
@@ -47,69 +94,47 @@ const ThreeDViewSettingToggles = ({
 }: ThreeDViewSettingTogglesProps) => {
   const { t } = useTranslation();
   return (
-    <>
-      <ListItem>
-        <Switch
-          color='primary'
-          edge='start'
-          checked={showAxes}
-          onChange={onToggleAxes}
-        />
-        <ListItemText primary={t('settings.showAxes')} />
-      </ListItem>
-
-      <ListItem>
-        <Switch
-          color='primary'
-          edge='start'
-          checked={showGrid}
-          onChange={onToggleGrid}
-        />
-        <ListItemText primary={t('settings.showGrid')} />
-      </ListItem>
-
-      <ListItem>
-        <Switch
-          color='primary'
-          edge='start'
-          checked={showLabels}
-          onChange={onToggleLabels}
-        />
-        <ListItemText primary={t('settings.showLabels')} />
-      </ListItem>
-
-      {showLabels && (
-        <ListItem>
-          <Switch
-            color='primary'
-            edge='start'
-            checked={scaleLabels}
-            onChange={onToggleScaleLabels}
-          />
-          <ListItemText primary={t('settings.scaleLabels')} />
-        </ListItem>
-      )}
-
-      <ListItem>
-        <Switch
-          color='primary'
-          edge='start'
-          checked={showYaw}
-          onChange={onToggleYaw}
-        />
-        <ListItemText primary={t('settings.showYaw')} />
-      </ListItem>
-
-      <ListItem>
-        <Switch
-          color='primary'
-          edge='start'
-          checked={highlightSafetyIssues}
-          onChange={onToggleSafetyIssueHighlights}
-        />
-        <ListItemText primary={t('settings.highlightSafetyIssues')} />
-      </ListItem>
-    </>
+    <Box
+      sx={{ display: 'flex', justifyContent: 'space-between', px: 2, py: 1 }}
+    >
+      <SettingToggleButton
+        icon={<ThreeDRotation />}
+        label={t('settings.showAxes')}
+        selected={showAxes}
+        onToggle={onToggleAxes}
+      />
+      <SettingToggleButton
+        icon={<GridOn />}
+        label={t('settings.showGrid')}
+        selected={showGrid}
+        onToggle={onToggleGrid}
+      />
+      <SettingToggleButton
+        icon={<Label />}
+        label={t('settings.showLabels')}
+        selected={showLabels}
+        onToggle={onToggleLabels}
+      />
+      <SettingToggleButton
+        disabled={!showLabels}
+        icon={<FormatSize />}
+        label={t('settings.scaleLabels')}
+        selected={showLabels && scaleLabels}
+        onToggle={onToggleScaleLabels}
+      />
+      <SettingToggleButton
+        icon={<Navigation />}
+        label={t('settings.showYaw')}
+        selected={showYaw}
+        onToggle={onToggleYaw}
+      />
+      <SettingToggleButton
+        icon={<Safety />}
+        label={t('settings.highlightSafetyIssues')}
+        selected={highlightSafetyIssues}
+        onToggle={onToggleSafetyIssueHighlights}
+      />
+    </Box>
   );
 };
 

@@ -35,7 +35,6 @@ const ColorSchemeSelector = () => {
       >
         <MenuItem value='lights'>{t('settings.colorScheme.lights')}</MenuItem>
         <MenuItem value='white'>{t('settings.colorScheme.white')}</MenuItem>
-        <MenuItem value='safety'>{t('settings.colorScheme.safety')}</MenuItem>
       </Select>
     </FormControl>
   );

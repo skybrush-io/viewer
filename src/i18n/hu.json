@@ -88,7 +88,6 @@
     "colorScheme": {
       "label": "Drónok színe",
       "lights": "Fényprogram",
-      "safety": "Biztonsági problémák",
       "white": "Fehér"
     },
     "droneModel": {
@@ -98,6 +97,7 @@
       "sphere": "Gömb"
     },
     "droneRadius": "Drón mérete",
+    "highlightSafetyIssues": "Biztonsági problémák kiemelése",
     "language": "Nyelv",
     "playbackFrameRate": "Képkockák száma / másodperc",
     "playbackSpeed": "Lejátszás sebessége",

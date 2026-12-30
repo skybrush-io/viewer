@@ -7,7 +7,7 @@ export function isValidDroneModelType(value: string): value is DroneModelType {
 /**
  * Color schemes that the 3D view can use to color the drones.
  */
-export const COLOR_SCHEMES = ['lights', 'white', 'safety'] as const;
+export const COLOR_SCHEMES = ['lights', 'white'] as const;
 
 export type ColorScheme = (typeof COLOR_SCHEMES)[number];
 

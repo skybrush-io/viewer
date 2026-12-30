@@ -4,7 +4,6 @@
  * instance.
  */
 
-import { ProximityDetector } from '@skybrush/math';
 import {
   createSelectionHandlerThunk,
   type SelectionHandlerThunk,
@@ -28,7 +27,10 @@ import {
 } from '~/features/playback/selectors';
 import { getSelectedDroneIndices } from '~/features/selection/selectors';
 import { setSelectedDroneIndices } from '~/features/selection/slice';
-import { getColorScheme } from '~/features/settings/selectors';
+import {
+  getColorScheme,
+  shouldHighlightSafetyIssues,
+} from '~/features/settings/selectors';
 import type { ColorScheme } from '~/features/settings/types';
 import {
   getLightProgramPlayers,
@@ -36,15 +38,7 @@ import {
   getTrajectoryPlayers,
   getYawControlPlayers,
 } from '~/features/show/selectors';
-import {
-  ALTITUDE_VIOLATION_COLOR,
-  getMinNavAltitude,
-  isAltitudeOutsideLimits,
-  isVelocityAboveLimits,
-  PROXIMITY_VIOLATION_COLOR,
-  SAFE_COLOR,
-  VELOCITY_VIOLATION_COLOR,
-} from '~/features/three-d/color-schemes';
+import { SafetyChecker } from '~/features/three-d/safety-checker';
 import { getValidationSettings } from '~/features/validation/selectors';
 import type { ValidationSettings } from '~/features/validation/types';
 import store, { type RootState } from '~/store';
@@ -122,6 +116,18 @@ function getGlowMeshFromEntity(entity: Entity): THREE.Mesh | undefined {
   return glowEntity?.getObject3D('mesh') as THREE.Mesh;
 }
 
+function setEntityColor(entity: Entity, color: THREE.Color) {
+  let material: THREE.MeshBasicMaterial | undefined;
+
+  const droneMesh = getDroneMeshFromEntity(entity);
+  material = droneMesh?.material as THREE.MeshBasicMaterial | undefined;
+  material?.color.copy(color);
+
+  const glowMesh = getGlowMeshFromEntity(entity);
+  material = glowMesh?.material as THREE.MeshBasicMaterial | undefined;
+  material?.color.copy(color);
+}
+
 function getLabelFromEntity(entity: Entity): Entity {
   // We assume that the label is the second child and it is always there
   return entity.childNodes[1] as Entity;
@@ -136,6 +142,12 @@ function getPyroEffectFromEntity(entity: Entity): Entity {
   // We assume that the pyro effect is the last child and it is always there
   return [...entity.childNodes].at(-1) as Entity;
 }
+
+/**
+ * Brightness multiplier of the normal drone colors when the safety issues are
+ * highlighted.
+ */
+const DIMMING_FACTOR_FOR_SAFETY_HIGHLIGHTS = 0.25;
 
 const DEFAULT_LABEL_SCALE = 3;
 const DEFAULT_LABEL_OFFSET = DEFAULT_LABEL_SCALE / 2;
@@ -171,12 +183,9 @@ export type DroneFlockSystem = System & {
     data: DroneFlockProps
   ) => void;
   resetLabelScaleAndPosition(entity: Entity): void;
+  updateEntityColor: (entity: Entity, color: THREE.Color) => void;
   updateEntityPose: (entity: Entity, rotation: THREE.Euler) => void;
-  updateEntityPositionAndColor: (
-    entity: Entity,
-    position: THREE.Vector3,
-    color: THREE.Color
-  ) => void;
+  updateEntityPosition: (entity: Entity, position: THREE.Vector3) => void;
   updateEntitySize: (entity: Entity, size: number) => void;
   updateGlowVisibility: (entity: Entity, visible: boolean) => void;
   updateLabelColor: (entity: Entity, color: string) => void;
@@ -213,11 +222,10 @@ export type DroneFlockComponent = Component<
   _color: THREE.Color;
   _colorArray: Color;
   _colorScheme: ColorScheme;
-  _validationSettings: ValidationSettings;
+  _highlightSafetyIssues: boolean;
   _positions: Float64Array;
-  _proximityDetector: ProximityDetector;
-  _tooClose: Uint8Array;
-  _isAboveMinNavAltitude: (index: number) => boolean;
+  _safetyChecker: SafetyChecker;
+  _velocities: Float64Array;
   _vec: THREE.Vector3;
   _vel: THREE.Vector3;
   _rot: THREE.Euler;
@@ -487,21 +495,12 @@ AFrame.registerSystem('drone-flock', {
     }
   },
 
-  updateEntityPositionAndColor(
-    entity: Entity,
-    position: THREE.Vector3,
-    color: THREE.Color
-  ) {
-    let material: THREE.MeshBasicMaterial | undefined;
+  updateEntityColor(entity: Entity, color: THREE.Color) {
+    setEntityColor(entity, color);
+  },
+
+  updateEntityPosition(entity: Entity, position: THREE.Vector3) {
     entity.object3D.position.copy(position);
-
-    const droneMesh = getDroneMeshFromEntity(entity);
-    material = droneMesh?.material as THREE.MeshBasicMaterial | undefined;
-    material?.color.copy(color);
-
-    const glowMesh = getGlowMeshFromEntity(entity);
-    material = glowMesh?.material as THREE.MeshBasicMaterial | undefined;
-    material?.color.copy(color);
   },
 
   updateEntitySize(entity: Entity, size: number) {
@@ -567,11 +566,7 @@ AFrame.registerComponent('drone-flock', {
     this._rot = new THREE.Euler();
 
     this._positions = new Float64Array(0);
-    this._proximityDetector = new ProximityDetector();
-    this._tooClose = new Uint8Array(0);
-    this._isAboveMinNavAltitude = (index: number) =>
-      this._positions[3 * index + 2] >=
-      getMinNavAltitude(this._validationSettings);
+    this._velocities = new Float64Array(0);
 
     const boundGetColorScheme = () => getColorScheme(store.getState());
     store.subscribe(
@@ -580,12 +575,20 @@ AFrame.registerComponent('drone-flock', {
       })
     );
 
+    const boundShouldHighlightSafetyIssues = () =>
+      shouldHighlightSafetyIssues(store.getState());
+    store.subscribe(
+      watch<boolean>(boundShouldHighlightSafetyIssues)((value) => {
+        this._highlightSafetyIssues = value;
+      })
+    );
+
     const boundGetValidationSettings = () =>
       getValidationSettings(store.getState());
     store.subscribe(
       watch<ValidationSettings>(boundGetValidationSettings)(
         (validationSettings) => {
-          this._validationSettings = validationSettings;
+          this._safetyChecker.settings = validationSettings;
         }
       )
     );
@@ -630,7 +633,8 @@ AFrame.registerComponent('drone-flock', {
     );
 
     this._colorScheme = boundGetColorScheme();
-    this._validationSettings = boundGetValidationSettings();
+    this._highlightSafetyIssues = boundShouldHighlightSafetyIssues();
+    this._safetyChecker = new SafetyChecker(boundGetValidationSettings());
     this._lightProgramPlayers = boundGetLightProgramPlayers();
     this._trajectoryPlayers = boundGetTrajectoryPlayers();
     this._yawControlPlayers = boundGetYawControlPlayers();
@@ -645,7 +649,8 @@ AFrame.registerComponent('drone-flock', {
     const {
       currentTime,
       rotateEntityLabelTowards,
-      updateEntityPositionAndColor,
+      updateEntityColor,
+      updateEntityPosition,
       updateEntityPose,
       updatePyroEffectVisibility,
     } = this.system!;
@@ -657,47 +662,43 @@ AFrame.registerComponent('drone-flock', {
     const camera = this.el.sceneEl!.camera;
     const showLabels = this.data.showLabels;
     const colorScheme = this._colorScheme;
-    const limits = this._validationSettings;
+    const highlightSafetyIssues = this._highlightSafetyIssues;
 
     this._cameraPosition.setFromMatrixPosition(camera.matrixWorld);
 
-    // Evaluate the positions of all the drones first. The proximity check of
-    // the safety color scheme needs all of them before coloring any drone.
+    // Evaluate the positions of all the drones first. The safety checker needs
+    // all of them before any drone can be colored.
     const numDrones = this._drones.length;
     if (this._positions.length < 3 * numDrones) {
       this._positions = new Float64Array(3 * numDrones);
-      this._tooClose = new Uint8Array(numDrones);
+      this._velocities = new Float64Array(3 * numDrones);
     }
 
     const positions = this._positions;
-    const tooClose = this._tooClose;
+    const velocities = this._velocities;
 
     for (const { index } of this._drones) {
       const trajectoryPlayer = this._trajectoryPlayers[index];
       if (trajectoryPlayer) {
         trajectoryPlayer.getPositionAt(currentTime, vec);
+        if (highlightSafetyIssues) {
+          trajectoryPlayer.getVelocityAt(currentTime, vel);
+        }
       } else {
         vec.setScalar(0);
+        vel.setScalar(0);
       }
 
       vec.toArray(positions, 3 * index);
-    }
-
-    if (colorScheme === 'safety') {
-      this._proximityDetector.findPointsTooClose(
-        positions,
-        numDrones,
-        limits.minDistance,
-        this._isAboveMinNavAltitude,
-        tooClose
-      );
+      if (highlightSafetyIssues) {
+        vel.toArray(velocities, 3 * index);
+      }
     }
 
     for (const item of this._drones) {
       const { entity, index } = item;
 
       const lightProgramPlayer = this._lightProgramPlayers[index];
-      const trajectoryPlayer = this._trajectoryPlayers[index];
       const yawControlPlayer = this._yawControlPlayers[index];
       const pyroProgram = this._pyroPrograms[index];
 
@@ -709,31 +710,18 @@ AFrame.registerComponent('drone-flock', {
         rot.set(0, 0, 0);
       }
 
-      if (colorScheme === 'lights') {
-        if (lightProgramPlayer) {
-          lightProgramPlayer.evaluateColorAt(currentTime, colorArray);
-          color.fromArray(colorArray);
-        } else {
-          color.setScalar(0.5);
-        }
-      } else if (colorScheme === 'white') {
+      if (colorScheme === 'white') {
         color.setScalar(1);
-      } else if (trajectoryPlayer) {
-        // Safety color scheme. The most serious violation determines the
-        // color of the drone.
-        trajectoryPlayer.getVelocityAt(currentTime, vel);
-
-        if (tooClose[index]) {
-          color.fromArray(PROXIMITY_VIOLATION_COLOR);
-        } else if (isVelocityAboveLimits(vel.x, vel.y, vel.z, limits)) {
-          color.fromArray(VELOCITY_VIOLATION_COLOR);
-        } else if (isAltitudeOutsideLimits(vec.z, vel.x, vel.y, limits)) {
-          color.fromArray(ALTITUDE_VIOLATION_COLOR);
-        } else {
-          color.fromArray(SAFE_COLOR);
-        }
+      } else if (lightProgramPlayer) {
+        lightProgramPlayer.evaluateColorAt(currentTime, colorArray);
+        color.fromArray(colorArray);
       } else {
-        color.fromArray(SAFE_COLOR);
+        color.setScalar(0.5);
+      }
+
+      if (highlightSafetyIssues) {
+        // Dim the normal colors to make the safety highlights stand out
+        color.multiplyScalar(DIMMING_FACTOR_FOR_SAFETY_HIGHLIGHTS);
       }
 
       // Check if there's an active pyro event at the current time.
@@ -755,12 +743,29 @@ AFrame.registerComponent('drone-flock', {
           );
         });
 
-      updateEntityPositionAndColor(entity, vec, color);
+      updateEntityPosition(entity, vec);
+      updateEntityColor(entity, color);
       updateEntityPose(entity, rot);
       updatePyroEffectVisibility(entity, hasActivePyro);
 
       if (showLabels) {
         rotateEntityLabelTowards(entity, this._cameraPosition, this.data);
+      }
+    }
+
+    if (highlightSafetyIssues) {
+      const overrides = this._safetyChecker.getColorOverrides(
+        positions,
+        velocities,
+        numDrones
+      );
+
+      // The drone with index i is always at position i in this._drones
+      for (const [index, overrideColor] of overrides) {
+        const drone = this._drones[index];
+        if (drone) {
+          updateEntityColor(drone.entity, color.fromArray(overrideColor));
+        }
       }
     }
   },

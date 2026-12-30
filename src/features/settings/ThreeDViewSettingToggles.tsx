@@ -9,15 +9,19 @@ import {
   toggleAxes,
   toggleGrid,
   toggleLabels,
+  toggleSafetyIssueHighlights,
   toggleScaleLabels,
   toggleYaw,
 } from '~/features/settings/actions';
+import { shouldHighlightSafetyIssues } from '~/features/settings/selectors';
 import type { RootState } from '~/store';
 
 type ThreeDViewSettingTogglesProps = {
+  readonly highlightSafetyIssues: boolean;
   readonly onToggleAxes: () => void;
   readonly onToggleGrid: () => void;
   readonly onToggleLabels: () => void;
+  readonly onToggleSafetyIssueHighlights: () => void;
   readonly onToggleScaleLabels: () => void;
   readonly onToggleYaw: () => void;
   readonly scaleLabels: boolean;
@@ -28,9 +32,11 @@ type ThreeDViewSettingTogglesProps = {
 };
 
 const ThreeDViewSettingToggles = ({
+  highlightSafetyIssues,
   onToggleAxes,
   onToggleGrid,
   onToggleLabels,
+  onToggleSafetyIssueHighlights,
   onToggleScaleLabels,
   onToggleYaw,
   scaleLabels,
@@ -93,6 +99,16 @@ const ThreeDViewSettingToggles = ({
         />
         <ListItemText primary={t('settings.showYaw')} />
       </ListItem>
+
+      <ListItem>
+        <Switch
+          color='primary'
+          edge='start'
+          checked={highlightSafetyIssues}
+          onChange={onToggleSafetyIssueHighlights}
+        />
+        <ListItemText primary={t('settings.highlightSafetyIssues')} />
+      </ListItem>
     </>
   );
 };
@@ -100,6 +116,7 @@ const ThreeDViewSettingToggles = ({
 export default connect(
   // mapStateToProps
   (state: RootState) => ({
+    highlightSafetyIssues: shouldHighlightSafetyIssues(state),
     scaleLabels: Boolean(state.settings.threeD.scaleLabels),
     showAxes: Boolean(state.settings.threeD.axes),
     showGrid: state.settings.threeD.grid !== 'none',
@@ -111,6 +128,7 @@ export default connect(
     onToggleAxes: toggleAxes,
     onToggleGrid: toggleGrid,
     onToggleLabels: toggleLabels,
+    onToggleSafetyIssueHighlights: toggleSafetyIssueHighlights,
     onToggleScaleLabels: toggleScaleLabels,
     onToggleYaw: toggleYaw,
   }

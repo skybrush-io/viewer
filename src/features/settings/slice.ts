@@ -32,6 +32,7 @@ type SettingsSliceState = {
     droneRadius?: number;
     droneModel?: DroneModelType;
     colorScheme?: ColorScheme;
+    highlightSafetyIssues?: boolean;
   };
   validation: {
     syncCharts: boolean;
@@ -85,6 +86,10 @@ const initialState: SettingsSliceState = {
 
     // Color scheme of the drones in the 3D view
     colorScheme: DEFAULT_COLOR_SCHEME,
+
+    // Whether to highlight the drones that violate the safety limits of the
+    // show in the 3D view
+    highlightSafetyIssues: false,
   },
 
   validation: {

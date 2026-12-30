@@ -21,6 +21,9 @@ export const getColorScheme = (state: RootState): ColorScheme => {
   return scheme && isValidColorScheme(scheme) ? scheme : DEFAULT_COLOR_SCHEME;
 };
 
+export const shouldHighlightSafetyIssues = (state: RootState) =>
+  Boolean(state.settings.threeD.highlightSafetyIssues);
+
 export const getRawDroneRadiusSetting = (state: RootState) => {
   return state.settings.threeD.droneRadius ?? 1;
 };

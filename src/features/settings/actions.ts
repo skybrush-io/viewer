@@ -57,6 +57,18 @@ export const toggleYaw = (): AppThunk => (dispatch, getState) => {
   dispatch(updateAppSettings('threeD', { showYaw: !showYaw }));
 };
 
+export const toggleSafetyIssueHighlights =
+  (): AppThunk => (dispatch, getState) => {
+    const state = getState();
+    const { highlightSafetyIssues } = state.settings.threeD;
+
+    dispatch(
+      updateAppSettings('threeD', {
+        highlightSafetyIssues: !highlightSafetyIssues,
+      })
+    );
+  };
+
 export const toggleScaleLabels = (): AppThunk => (dispatch, getState) => {
   const state = getState();
   const { scaleLabels } = state.settings.threeD;

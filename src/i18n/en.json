@@ -96,7 +96,6 @@
     "colorScheme": {
       "label": "UAV colors",
       "lights": "Light program",
-      "safety": "Safety issues",
       "white": "White"
     },
     "droneModel": {
@@ -106,6 +105,7 @@
       "sphere": "Sphere"
     },
     "droneRadius": "UAV size",
+    "highlightSafetyIssues": "Highlight safety issues",
     "language": "Language",
     "playbackFrameRate": "Frame count per second",
     "playbackSpeed": "Playback speed",

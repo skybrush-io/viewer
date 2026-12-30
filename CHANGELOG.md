@@ -13,6 +13,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   The track plays at normal speed until it or the show ends. Removing the
   track restores the original show audio.
 
+- The settings tab now lets you choose whether the drones in the 3D view show
+  their light program or solid white.
+
+- Added a setting that highlights drones violating the safety limits of the
+  show in the 3D view. Drones that are too close to each other turn red, and
+  drones exceeding the velocity limits turn yellow. Drones flying above the
+  maximum altitude, or moving horizontally below the minimum navigation
+  altitude, turn blue. The other drones are dimmed to make the highlighted
+  ones stand out.
+
 ### Fixed
 
 - Drag-and-drop functionality has been restored; dragging a `.skyc` file in the main

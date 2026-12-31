@@ -7,6 +7,7 @@ import MetadataSection from './MetadataSection';
 import PlayheadSection from './PlayheadSection';
 import PyroCuesAccordion from './PyroCuesAccordion';
 import SelectedDroneAccordions from './SelectedDroneAccordions';
+import ShowEndingAccordion from './ShowEndingAccordion';
 
 /**
  * The inspector tab of the player sidebar.
@@ -25,6 +26,7 @@ const InspectorTab = () => {
         </AccordionDetails>
       </Accordion>
 
+      <ShowEndingAccordion />
       <CueSheetAccordion />
       <PyroCuesAccordion />
       <SelectedDroneAccordions />

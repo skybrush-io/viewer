@@ -8,15 +8,20 @@ import {
 } from '@skybrush/aframe-components/spatial';
 import {
   createLightProgramPlayer,
+  createLightProgramPlayerWithRTHPlan,
+  createPyroProgramWithRTHPlan,
   createTrajectoryPlayer,
+  createTrajectoryWithRTHPlan,
   createYawControlPlayer,
   getCamerasFromShowSpecification,
+  getCollectiveRTHPlanTimes,
   getDefaultCamera,
   getEnvironmentTypeFromSpecification,
   getLightProgramsFromSpecification,
   getPyroProgramsFromSpecification,
-  getShowDurationFromSpecification,
+  getRTHPlansFromSpecification,
   getTrajectoriesFromSpecification,
+  getTrajectoryDuration,
   getYawControlsFromSpecification,
   isProbablyPerspectiveCamera,
   type Camera,
@@ -154,6 +159,42 @@ export const getDroneSwarmSpecification = (
 };
 
 /**
+ * Returns the RTH plans of all the drones in the swarm, in the same order as
+ * the drones themselves. The array contains undefined for all the drones that
+ * have no valid RTH plan.
+ */
+const getRTHPlans = createSelector(
+  getShowSpecification,
+  getRTHPlansFromSpecification
+);
+
+/**
+ * Returns the sorted list of timestamps where the show can be aborted with
+ * a collective RTH plan.
+ */
+export const getRTHPlanTimes = createSelector(
+  getRTHPlans,
+  getCollectiveRTHPlanTimes
+);
+
+/**
+ * Returns whether the currently loaded show has collective RTH plans.
+ */
+export const hasCollectiveRTHPlans = (state: RootState): boolean =>
+  getRTHPlanTimes(state).length > 0;
+
+/**
+ * Returns the time of the collective RTH plan to show instead of the base
+ * show, or undefined if the base show should be shown.
+ */
+export const getSelectedRTHPlanTime = createSelector(
+  (state: RootState) => state.show.rthPlanTime,
+  getRTHPlanTimes,
+  (time, times): number | undefined =>
+    time !== null && times.includes(time) ? time : undefined
+);
+
+/**
  * Returns a unique ID for the currently loaded show so 3D components can
  * reset the camera position when a new show is loaded.
  */
@@ -268,20 +309,42 @@ const getLightPrograms = createSelector(
 /**
  * Returns an array containing light program player objects for all the
  * light programs.
+ *
+ * When a collective RTH plan is selected, the players show the RTH color
+ * after the abort time.
  */
 export const getLightProgramPlayers = createSelector(
   getLightPrograms,
-  (lightPrograms) => lightPrograms.map(createLightProgramPlayer)
+  getSelectedRTHPlanTime,
+  (lightPrograms, abortTime) => {
+    const players = lightPrograms.map(createLightProgramPlayer);
+    return abortTime === undefined
+      ? players
+      : players.map((player) =>
+          createLightProgramPlayerWithRTHPlan(player, abortTime)
+        );
+  }
 );
 
 /**
  * Returns an array containing all the pyro programs. The array will contain
  * undefined for all the drones that have no pyro control data in the mission.
+ *
+ * When a collective RTH plan is selected, pyro events after the abort time
+ * are omitted.
  */
 export const getPyroPrograms = createSelector(
   getShowSpecification,
-  (spec?: ShowSpecification) =>
-    spec ? getPyroProgramsFromSpecification(spec) : []
+  getSelectedRTHPlanTime,
+  (spec?: ShowSpecification, abortTime?: number) => {
+    const programs = spec ? getPyroProgramsFromSpecification(spec) : [];
+    return abortTime === undefined
+      ? programs
+      : programs.map(
+          (program) =>
+            program && createPyroProgramWithRTHPlan(program, abortTime)
+        );
+  }
 );
 
 /**
@@ -373,7 +436,10 @@ export type MarkData = {
 export const getMarksFromShowCues = createSelector(
   getCues,
   getPyroCues,
-  (cues, pyroCues): MarkData[] => [
+  getSelectedRTHPlanTime,
+  (cues, pyroCues, abortTime): MarkData[] => [
+    // Abort time of the selected collective RTH plan
+    ...(abortTime === undefined ? [] : [{ value: abortTime, label: 'RTH' }]),
     // Regular cues
     ...[...Map.groupBy(cues, (cue) => cue.time).entries()].map(
       ([time, cuesAtTime]) => ({
@@ -424,13 +490,34 @@ export const getNumberOfDronesInShow = createSelector(
 );
 
 /**
- * Returns an array containing all the trajectories. The array will contain
- * undefined for all the drones that have no fixed trajectories in the mission.
+ * Returns an array containing all the trajectories of the base show. The array
+ * will contain undefined for all the drones that have no fixed trajectories in
+ * the mission.
  */
-const getTrajectories = createSelector(
+const getBaseTrajectories = createSelector(
   getShowSpecification,
   (spec?: ShowSpecification) =>
     spec ? getTrajectoriesFromSpecification(spec) : []
+);
+
+/**
+ * Returns an array containing all the trajectories to show. These are the
+ * trajectories of the base show, or the trajectories of the selected
+ * collective RTH plan. The array will contain undefined for all the drones
+ * that have no fixed trajectories in the mission.
+ */
+const getTrajectories = createSelector(
+  getBaseTrajectories,
+  getRTHPlans,
+  getSelectedRTHPlanTime,
+  (trajectories, plans, abortTime) =>
+    abortTime === undefined
+      ? trajectories
+      : trajectories.map(
+          (trajectory, index) =>
+            trajectory &&
+            createTrajectoryWithRTHPlan(trajectory, plans[index], abortTime)
+        )
 );
 
 // TODO: The empty trajectory is no longer valid according to the schema.
@@ -485,12 +572,19 @@ export const getYawControlPlayers = createSelector(
 );
 
 /**
- * Returns the total duration of the show, in seconds.
+ * Returns the total duration of the show, in seconds, calculated as the
+ * duration of the longest trajectory in the swarm.
  */
 export const getShowDuration = createSelector(
-  getShowSpecification,
-  (spec?: ShowSpecification): number =>
-    spec ? getShowDurationFromSpecification(spec) : 0
+  getTrajectories,
+  (trajectories): number =>
+    trajectories.reduce(
+      (result, trajectory) =>
+        trajectory
+          ? Math.max(result, getTrajectoryDuration(trajectory))
+          : result,
+      0
+    )
 );
 
 /**

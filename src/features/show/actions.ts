@@ -4,14 +4,15 @@ import {
   type ShowSpecification,
 } from '@skybrush/show-format';
 
+import { getElapsedSecondsGetter } from '~/features/playback/selectors';
 import { getRecentFiles } from '~/features/ui/selectors';
 import { addRecentFile } from '~/features/ui/slice';
 import type { AppThunk } from '~/store';
 import { getElectronBridge } from '~/window';
 
 import { withProgressIndicator } from './async';
-import { getShowDataSource } from './selectors';
-import { loadShowFromRequest } from './slice';
+import { getRTHPlanTimes, getShowDataSource } from './selectors';
+import { loadShowFromRequest, setRTHPlanTime } from './slice';
 
 type AudioSpecWithUrl = Omit<AudioData, 'data'> & {
   data?: AudioData['data'];
@@ -150,3 +151,20 @@ export const reloadShow = (): AppThunk => (dispatch, getState) => {
   // We cannot reload from this source, so we just return.
   console.warn(`Cannot reload show from source of type ${source.type}`);
 };
+
+/**
+ * Selects the first collective RTH plan that is not earlier than the current
+ * playback position. Selects the last RTH plan if the playback position is
+ * after all of them.
+ */
+export const selectRTHPlanAtPlaybackPosition =
+  (): AppThunk => (dispatch, getState) => {
+    const state = getState();
+    const times = getRTHPlanTimes(state);
+    const position = getElapsedSecondsGetter(state)();
+    const time = times.find((item) => item >= position) ?? times.at(-1);
+
+    if (time !== undefined) {
+      dispatch(setRTHPlanTime(time));
+    }
+  };

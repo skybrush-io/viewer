@@ -90,6 +90,13 @@
         "other": "Hold Ctrl to select multiple drones."
       },
       "unnamed": "Drone {{ index }}"
+    },
+    "showEnding": {
+      "abortAt": "Return to home at {{ time }}",
+      "abortAtPlayhead": "Return to home at playhead",
+      "baseShow": "Full show",
+      "label": "Ending",
+      "summary": "Show ending"
     }
   },
   "settings": {

@@ -13,7 +13,11 @@ import { clearLocalAudio } from '~/features/audio/actions';
 import { setAudioStartTime, setAudioUrl } from '~/features/audio/slice';
 import { setPlaybackPosition } from '~/features/playback/actions';
 import { _doLoadShow } from '~/features/show/async';
-import { loadShowFromRequest, setShowDataSource } from '~/features/show/slice';
+import {
+  loadShowFromRequest,
+  setRTHPlanTime,
+  setShowDataSource,
+} from '~/features/show/slice';
 import type { ShowLoadingRequest } from '~/features/show/types';
 import { clearCameraPoseOverride } from '~/features/three-d/slice';
 
@@ -75,6 +79,12 @@ function* loadShowFromRequestChannelSaga(
 
       if (!keepPlayhead) {
         yield put(setPlaybackPosition(initialSeekTime ?? 0));
+      }
+
+      // Show the base show after loading a new show. Reloads and updates of
+      // the same show keep the selected RTH plan.
+      if (!keepPlayhead && !keepLocalAudio) {
+        yield put(setRTHPlanTime(null));
       }
     } catch {
       console.error('Unexpected error while loading show');

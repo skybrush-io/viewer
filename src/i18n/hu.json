@@ -82,6 +82,13 @@
         "other": "Tartsa nyomva a Ctrl billentyűt több drón kiválasztásához."
       },
       "unnamed": "Drón {{ index }}"
+    },
+    "showEnding": {
+      "abortAt": "Hazatérés: {{ time }}",
+      "abortAtPlayhead": "Hazatérés a lejátszófejnél",
+      "baseShow": "Teljes show",
+      "label": "Befejezés",
+      "summary": "Show vége"
     }
   },
   "settings": {

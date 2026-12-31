@@ -40,7 +40,7 @@
     "@skybrush/math": "^1.2.0",
     "@skybrush/mui-components": "^6.12.0",
     "@skybrush/redux-toolkit": "^5.1.0",
-    "@skybrush/show-format": "^5.8.1",
+    "@skybrush/show-format": "^5.9.0",
     "@skybrush/show-metrics": "^0.3.2",
     "@skybrush/ssdp-lite": "^1.1.0",
     "@tippyjs/react": "^4.2.6",

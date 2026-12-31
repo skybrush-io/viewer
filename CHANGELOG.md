@@ -5,13 +5,13 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [main]
+## [2.13.0] - 2026-12-31
 
 ### Added
 
-- Use the music note beside Play to preview a local soundtrack with a show.
-  The track plays at normal speed until it or the show ends. Removing the
-  track restores the original show audio.
+- A new button besides the existing Play button allows the user to override
+  the associated audio track of the show, or to load an audio track for a
+  show that does not have embedded audio yet.
 
 - The settings tab now lets you choose whether the drones in the 3D view show
   their light program or solid white.
@@ -20,8 +20,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   show in the 3D view. Drones that are too close to each other turn red, and
   drones exceeding the velocity limits turn yellow. Drones flying above the
   maximum altitude, or moving horizontally below the minimum navigation
-  altitude, turn blue. The other drones are dimmed to make the highlighted
+  altitude, turn blue. The remaining drones are dimmed to make the highlighted
   ones stand out.
+
+- Shows with collective return-to-home (RTH) plans now have a "Collective RTH"
+  section in the inspector. You can now select one of the plans to see how the
+  drones would return home if the show was aborted at that time, and even run
+  the validation checks on the return-to-home segment of the show.
+
+### Changed
+
+- The display toggles in the settings tab have been converted to icon buttons
+  to save some space on the panel.
 
 ### Fixed
 

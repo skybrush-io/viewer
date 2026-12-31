@@ -12,6 +12,7 @@ import IconButton from '@mui/material/IconButton';
 import ToggleButton from '@mui/material/ToggleButton';
 import { Tooltip } from '@skybrush/mui-components';
 
+import ShowEndingChip from '~/features/collective-rth/ShowEndingChip';
 import { toggleSyncCharts } from '~/features/settings/actions';
 import { shouldSynchronizeValidationCharts } from '~/features/settings/selectors';
 import { setMode } from '~/features/ui/actions';
@@ -93,6 +94,7 @@ const ValidationHeader = ({
           );
         })}
       </Box>
+      <ShowEndingChip />
       <Tooltip content={t('validation.syncCharts')}>
         <ToggleButton
           aria-label={t('validation.syncCharts')}

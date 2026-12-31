@@ -54,10 +54,13 @@
     "selectFifthCamera": "Select fifth camera",
     "selectFirstCamera": "Select first camera",
     "selectFourthCamera": "Select fourth camera",
+    "selectNextRTHPlan": "Select next show ending",
+    "selectPreviousRTHPlan": "Select previous show ending",
     "selectSecondCamera": "Select second camera",
     "selectThirdCamera": "Select third camera",
     "toggleMuted": "Mute or unmute sound",
-    "togglePlayback": "Start or stop playback"
+    "togglePlayback": "Start or stop playback",
+    "toggleRTHPlan": "Toggle collective RTH at playhead"
   },
   "inspector": {
     "cueSheet": {
@@ -93,10 +96,12 @@
     },
     "showEnding": {
       "abortAt": "Return to home at {{ time }}",
-      "abortAtPlayhead": "Return to home at playhead",
       "baseShow": "Full show",
-      "label": "Ending",
-      "summary": "Show ending"
+      "nextPlan": "Next ending",
+      "previousPlan": "Previous ending",
+      "resetToFullShow": "Reset to full show",
+      "rthFromHere": "RTH from here",
+      "summary": "Collective RTH"
     }
   },
   "settings": {

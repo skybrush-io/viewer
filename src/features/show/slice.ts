@@ -30,10 +30,6 @@ type ShowSliceState = {
 
   /// Error that occurred while loading the show, or null if no error occurred.
   error: string | null;
-
-  /// Time of the collective return-to-home plan to show instead of the
-  /// base show, or null to show the base show.
-  rthPlanTime: number | null;
 };
 
 const initialState: ShowSliceState = {
@@ -42,7 +38,6 @@ const initialState: ShowSliceState = {
   source: { type: 'object' },
   loading: false,
   error: null,
-  rthPlanTime: null,
 };
 
 const { actions, reducer } = createSlice({
@@ -54,7 +49,6 @@ const { actions, reducer } = createSlice({
       state.error = null;
       state.source = { type: 'object' };
       state.id = 0;
-      state.rthPlanTime = null;
     },
 
     loadShowFromRequest(_state, _action: PayloadAction<ShowLoadingRequest>) {
@@ -64,10 +58,6 @@ const { actions, reducer } = createSlice({
 
     setShowDataSource(state, action: PayloadAction<ShowDataSource>) {
       state.source = action.payload;
-    },
-
-    setRTHPlanTime(state, action: PayloadAction<number | null>) {
-      state.rthPlanTime = action.payload;
     },
   },
 
@@ -104,11 +94,7 @@ const { actions, reducer } = createSlice({
   },
 });
 
-export const {
-  clearLoadedShow,
-  loadShowFromRequest,
-  setRTHPlanTime,
-  setShowDataSource,
-} = actions;
+export const { clearLoadedShow, loadShowFromRequest, setShowDataSource } =
+  actions;
 
 export default reducer;

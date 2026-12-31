@@ -7,6 +7,10 @@ import {
   rewind,
   togglePlayback,
 } from '~/features/playback/actions';
+import {
+  selectAdjacentRTHPlan,
+  toggleRTHPlanAtPlaybackPosition,
+} from '~/features/collective-rth/actions';
 import { switchToCameraByIndex } from '~/features/three-d/actions';
 import type { AppDispatch, RootState } from '~/store';
 
@@ -27,8 +31,9 @@ configureHotkeys({
   // advance.
   allowCombinationSubmatches: true,
 
-  // Cue controls are useful to repeat while held down. Other actions should
-  // remain single-shot, which is enforced in bindHotkeyHandlers below.
+  // Cue controls and RTH plan stepping are useful to repeat while held down.
+  // Other actions should remain single-shot, which is enforced in
+  // bindHotkeyHandlers below.
   ignoreRepeatedEventsWhenKeyHeldDown: false,
 
   // Uncomment the next line for debugging problems with hotkeys
@@ -80,13 +85,21 @@ export default connect(
         SELECT_THIRD_CAMERA: () => switchToCameraByIndex(3),
         SELECT_FOURTH_CAMERA: () => switchToCameraByIndex(4),
         SELECT_FIFTH_CAMERA: () => switchToCameraByIndex(5),
+        SELECT_NEXT_RTH_PLAN: () => selectAdjacentRTHPlan(1),
+        SELECT_PREVIOUS_RTH_PLAN: () => selectAdjacentRTHPlan(-1),
         SHOW_HOTKEY_DIALOG: () => showHotkeyDialog(),
         TOGGLE_MUTED: () => toggleMuted(),
         TOGGLE_PLAYBACK: onlyWhenNoButtonIsFocused<AppDispatch>(togglePlayback),
+        TOGGLE_RTH_PLAN: () => toggleRTHPlanAtPlaybackPosition(),
       },
       {},
       dispatch,
-      ['CUE_BACKWARD', 'CUE_FORWARD']
+      [
+        'CUE_BACKWARD',
+        'CUE_FORWARD',
+        'SELECT_NEXT_RTH_PLAN',
+        'SELECT_PREVIOUS_RTH_PLAN',
+      ]
     ),
   })
 )(AppHotkeys);

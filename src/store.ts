@@ -36,6 +36,7 @@ export const { store, persistor } = configureStoreAndPersistence({
       'audio',
       'autoUpdate',
       'charts',
+      'collectiveRTH',
       'hotkeys',
       'playback',
       'selection',

@@ -49,6 +49,22 @@ export const keyMap: AppKeyMap = {
     scopes: [HotkeyScope.PLAYER],
   },
 
+  TOGGLE_RTH_PLAN: {
+    name: 'toggleRTHPlan',
+    sequence: 'r',
+    scopes: [HotkeyScope.PLAYER],
+  },
+  SELECT_PREVIOUS_RTH_PLAN: {
+    name: 'selectPreviousRTHPlan',
+    sequence: '[',
+    scopes: [HotkeyScope.PLAYER],
+  },
+  SELECT_NEXT_RTH_PLAN: {
+    name: 'selectNextRTHPlan',
+    sequence: ']',
+    scopes: [HotkeyScope.PLAYER],
+  },
+
   SELECT_DEFAULT_CAMERA: {
     name: 'selectDefaultCamera',
     sequence: '0',
@@ -92,6 +108,9 @@ export const keyMap: AppKeyMap = {
 // t('hotkeys.rewind')
 // t('hotkeys.toggleMuted')
 // t('hotkeys.togglePlayback')
+// t('hotkeys.toggleRTHPlan')
+// t('hotkeys.selectPreviousRTHPlan')
+// t('hotkeys.selectNextRTHPlan')
 // t('hotkeys.selectDefaultCamera')
 // t('hotkeys.selectFirstCamera')
 // t('hotkeys.selectSecondCamera')

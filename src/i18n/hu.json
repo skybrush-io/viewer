@@ -46,10 +46,13 @@
     "selectFifthCamera": "Ötödik kamera kiválasztása",
     "selectFirstCamera": "Első kamera kiválasztása",
     "selectFourthCamera": "Negyedik kamera kiválasztása",
+    "selectNextRTHPlan": "Következő befejezés kiválasztása",
+    "selectPreviousRTHPlan": "Előző befejezés kiválasztása",
     "selectSecondCamera": "Második kamera kiválasztása",
     "selectThirdCamera": "Harmadik kamera kiválasztása",
     "toggleMuted": "Hangerő némítása vagy visszaállítása",
-    "togglePlayback": "Lejátszás indítása vagy leállítása"
+    "togglePlayback": "Lejátszás indítása vagy leállítása",
+    "toggleRTHPlan": "Közös hazatérés be- vagy kikapcsolása a lejátszófejnél"
   },
   "inspector": {
     "cueSheet": {
@@ -85,10 +88,12 @@
     },
     "showEnding": {
       "abortAt": "Hazatérés: {{ time }}",
-      "abortAtPlayhead": "Hazatérés a lejátszófejnél",
       "baseShow": "Teljes show",
-      "label": "Befejezés",
-      "summary": "Show vége"
+      "nextPlan": "Következő befejezés",
+      "previousPlan": "Előző befejezés",
+      "resetToFullShow": "Vissza a teljes showhoz",
+      "rthFromHere": "Hazatérés innen",
+      "summary": "Közös hazatérés"
     }
   },
   "settings": {

@@ -1,13 +1,14 @@
 import Box from '@mui/material/Box';
 import { useTranslation } from 'react-i18next';
 
+import ShowEndingAccordion from '~/features/collective-rth/ShowEndingAccordion';
+
 import { Accordion, AccordionDetails, AccordionSummary } from './Accordion';
 import CueSheetAccordion from './CueSheetAccordion';
 import MetadataSection from './MetadataSection';
 import PlayheadSection from './PlayheadSection';
 import PyroCuesAccordion from './PyroCuesAccordion';
 import SelectedDroneAccordions from './SelectedDroneAccordions';
-import ShowEndingAccordion from './ShowEndingAccordion';
 
 /**
  * The inspector tab of the player sidebar.

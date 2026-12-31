@@ -11,13 +11,10 @@ import { call, fork, put, putResolve, take } from 'redux-saga/effects';
 
 import { clearLocalAudio } from '~/features/audio/actions';
 import { setAudioStartTime, setAudioUrl } from '~/features/audio/slice';
+import { setRTHPlanTime } from '~/features/collective-rth/slice';
 import { setPlaybackPosition } from '~/features/playback/actions';
 import { _doLoadShow } from '~/features/show/async';
-import {
-  loadShowFromRequest,
-  setRTHPlanTime,
-  setShowDataSource,
-} from '~/features/show/slice';
+import { loadShowFromRequest, setShowDataSource } from '~/features/show/slice';
 import type { ShowLoadingRequest } from '~/features/show/types';
 import { clearCameraPoseOverride } from '~/features/three-d/slice';
 

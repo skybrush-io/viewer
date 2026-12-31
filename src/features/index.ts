@@ -3,6 +3,7 @@ import { combineReducers } from 'redux';
 
 import audioReducer from './audio/slice';
 import chartReducer from './charts/slice';
+import collectiveRTHReducer from './collective-rth/slice';
 import hotkeysReducer from './hotkeys/slice';
 import playbackReducer from './playback/slice';
 import selectionReducer from './selection/slice';
@@ -17,6 +18,7 @@ export default combineReducers({
   audio: audioReducer,
   autoUpdate: autoUpdateReducer,
   charts: chartReducer,
+  collectiveRTH: collectiveRTHReducer,
   hotkeys: hotkeysReducer,
   playback: playbackReducer,
   selection: selectionReducer,

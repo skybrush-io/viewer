@@ -1,6 +1,6 @@
 import config from 'config';
 
-import { createSelector } from '@reduxjs/toolkit';
+import { createSelector, lruMemoize } from '@reduxjs/toolkit';
 
 import {
   skybrushToThreeJsPose,
@@ -14,12 +14,10 @@ import {
   createTrajectoryWithRTHPlan,
   createYawControlPlayer,
   getCamerasFromShowSpecification,
-  getCollectiveRTHPlanTimes,
   getDefaultCamera,
   getEnvironmentTypeFromSpecification,
   getLightProgramsFromSpecification,
   getPyroProgramsFromSpecification,
-  getRTHPlansFromSpecification,
   getTrajectoriesFromSpecification,
   getTrajectoryDuration,
   getYawControlsFromSpecification,
@@ -39,6 +37,10 @@ import {
   MAX_PYRO_CUE_NAME_LENGTH,
   PYRO_GROUPING_WINDOW,
 } from '~/constants';
+import {
+  getRTHPlans,
+  getSelectedRTHPlanTime,
+} from '~/features/collective-rth/selectors';
 import type { RootState } from '~/store';
 import {
   formatDroneIndex,
@@ -159,40 +161,12 @@ export const getDroneSwarmSpecification = (
 };
 
 /**
- * Returns the RTH plans of all the drones in the swarm, in the same order as
- * the drones themselves. The array contains undefined for all the drones that
- * have no valid RTH plan.
+ * Selector options for selectors that depend on the selected collective RTH
+ * plan time. The default memoizer of `createSelector()` keeps a result for
+ * every plan time the user has ever selected, and each result holds data for
+ * every drone in the show. These selectors keep only the most recent result.
  */
-const getRTHPlans = createSelector(
-  getShowSpecification,
-  getRTHPlansFromSpecification
-);
-
-/**
- * Returns the sorted list of timestamps where the show can be aborted with
- * a collective RTH plan.
- */
-export const getRTHPlanTimes = createSelector(
-  getRTHPlans,
-  getCollectiveRTHPlanTimes
-);
-
-/**
- * Returns whether the currently loaded show has collective RTH plans.
- */
-export const hasCollectiveRTHPlans = (state: RootState): boolean =>
-  getRTHPlanTimes(state).length > 0;
-
-/**
- * Returns the time of the collective RTH plan to show instead of the base
- * show, or undefined if the base show should be shown.
- */
-export const getSelectedRTHPlanTime = createSelector(
-  (state: RootState) => state.show.rthPlanTime,
-  getRTHPlanTimes,
-  (time, times): number | undefined =>
-    time !== null && times.includes(time) ? time : undefined
-);
+const SINGLE_RESULT_CACHE = { memoize: lruMemoize } as const;
 
 /**
  * Returns a unique ID for the currently loaded show so 3D components can
@@ -308,22 +282,34 @@ const getLightPrograms = createSelector(
 
 /**
  * Returns an array containing light program player objects for all the
+ * light programs of the base show.
+ *
+ * Creating the players is expensive for large shows. This selector does not
+ * depend on the selected collective RTH plan to keep the players when the
+ * user switches between plans.
+ */
+const getBaseLightProgramPlayers = createSelector(
+  getLightPrograms,
+  (lightPrograms) => lightPrograms.map(createLightProgramPlayer)
+);
+
+/**
+ * Returns an array containing light program player objects for all the
  * light programs.
  *
  * When a collective RTH plan is selected, the players show the RTH color
  * after the abort time.
  */
 export const getLightProgramPlayers = createSelector(
-  getLightPrograms,
+  getBaseLightProgramPlayers,
   getSelectedRTHPlanTime,
-  (lightPrograms, abortTime) => {
-    const players = lightPrograms.map(createLightProgramPlayer);
-    return abortTime === undefined
+  (players, abortTime) =>
+    abortTime === undefined
       ? players
       : players.map((player) =>
           createLightProgramPlayerWithRTHPlan(player, abortTime)
-        );
-  }
+        ),
+  SINGLE_RESULT_CACHE
 );
 
 /**
@@ -344,7 +330,8 @@ export const getPyroPrograms = createSelector(
           (program) =>
             program && createPyroProgramWithRTHPlan(program, abortTime)
         );
-  }
+  },
+  SINGLE_RESULT_CACHE
 );
 
 /**
@@ -517,7 +504,8 @@ const getTrajectories = createSelector(
           (trajectory, index) =>
             trajectory &&
             createTrajectoryWithRTHPlan(trajectory, plans[index], abortTime)
-        )
+        ),
+  SINGLE_RESULT_CACHE
 );
 
 // TODO: The empty trajectory is no longer valid according to the schema.
